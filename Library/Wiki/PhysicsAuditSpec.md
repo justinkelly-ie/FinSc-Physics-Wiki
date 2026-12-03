@@ -93,18 +93,18 @@ checkGaugeAndSpin =
               bispinorQuadrance (actMaxelR diracGamma2 psi) == q0 &&
               bispinorQuadrance (actMaxelR diracGamma5 psi) == q0
       -- Non-commuting Wigner-Thomas chiral spinor boost composition
-      r1  = boostRotorAxis1 3 1
-      r2  = boostRotorAxis2 2 1
-      r12 = composeRotor redMetric r2 r1
-      r21 = composeRotor redMetric r1 r2
-      wignerOk = not (chiralRotorMaxel r12 == chiralRotorMaxel r21) &&
-                 composeMaxel (chiralRotorMaxel r2) (chiralRotorMaxel r1) == chiralRotorMaxel r12 &&
-                 diracScalarPairing (actMaxelR (chiralRotorMaxel r12) psi) ==
-                 rotorNorm redMetric r12 * diracScalarPairing psi
+      d1  = dihedron2 3 0 0 (-1)
+      d2  = dihedron2 2 0 1 0
+      d12 = composeMaxel d2 d1
+      d21 = composeMaxel d1 d2
+      wignerOk = not (chiralRotorMaxel d12 == chiralRotorMaxel d21) &&
+                 composeMaxel (chiralRotorMaxel d2) (chiralRotorMaxel d1) == chiralRotorMaxel d12 &&
+                 diracScalarPairing (actMaxelR (chiralRotorMaxel d12) psi) ==
+                 detMaxel2 d12 * diracScalarPairing psi
       -- 3-vertex non-Abelian pure-Maxel Wilson-loop gauge invariance
-      link3' = gaugeTransformMaxel transposeMaxel gauge3 link3
-      w3Orig = wilsonLoopMaxel link3 FZ [FS FZ, FS (FS FZ)]
-      w3Gaug = wilsonLoopMaxel link3' FZ [FS FZ, FS (FS FZ)]
+      link3' = \u, v => composeMaxel (gauge3 u) (composeMaxel (link3 u v) (transposeMaxel (gauge3 v)))
+      w3Orig = composePathMaxel link3 FZ [FS FZ, FS (FS FZ)] FZ
+      w3Gaug = composePathMaxel link3' FZ [FS FZ, FS (FS FZ)] FZ
       wilsonOk = wilsonSignedTraceMaxelProp 4 transposeMaxel w3Orig == wilsonSignedTraceMaxelProp 4 transposeMaxel w3Gaug
   in gamOk && wignerOk && wilsonOk
   where
