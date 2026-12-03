@@ -101,22 +101,22 @@ checkGaugeAndSpin =
                  composeMaxel (chiralRotorMaxel r2) (chiralRotorMaxel r1) == chiralRotorMaxel r12 &&
                  diracScalarPairing (actMaxelR (chiralRotorMaxel r12) psi) ==
                  rotorNorm redMetric r12 * diracScalarPairing psi
-      -- 3-vertex non-Abelian Rotor Wilson-loop gauge invariance
-      link3' = gaugeTransformLink blueMetric gauge3 link3
-      w3Orig = wilsonLoopRotor blueMetric link3 FZ [FS FZ, FS (FS FZ)]
-      w3Gaug = wilsonLoopRotor blueMetric link3' FZ [FS FZ, FS (FS FZ)]
-      wilsonOk = wilsonSignedTraceProp blueMetric w3Orig == wilsonSignedTraceProp blueMetric w3Gaug
+      -- 3-vertex non-Abelian pure-Maxel Wilson-loop gauge invariance
+      link3' = gaugeTransformMaxel transposeMaxel gauge3 link3
+      w3Orig = wilsonLoopMaxel link3 FZ [FS FZ, FS (FS FZ)]
+      w3Gaug = wilsonLoopMaxel link3' FZ [FS FZ, FS (FS FZ)]
+      wilsonOk = wilsonSignedTraceMaxelProp 4 transposeMaxel w3Orig == wilsonSignedTraceMaxelProp 4 transposeMaxel w3Gaug
   in gamOk && wignerOk && wilsonOk
   where
-    link3 : Fin 3 -> Fin 3 -> Box BoxInt (Fin 4)
-    link3 FZ (FS FZ)           = mkRotor 1 (vec3Box 1 2 0)
-    link3 (FS FZ) (FS (FS FZ)) = mkRotor 2 (vec3Box 0 (-1) 1)
-    link3 _ _                  = spatialRotationRotor 1 1
+    link3 : Fin 3 -> Fin 3 -> Maxel BoxInt (Fin 2, Fin 2) (Fin 2, Fin 2) GeneralForm
+    link3 FZ (FS FZ)           = quatMaxel 1 1 2 0
+    link3 (FS FZ) (FS (FS FZ)) = quatMaxel 2 0 (-1) 1
+    link3 _ _                  = quatMaxel 1 1 0 0
 
-    gauge3 : Fin 3 -> Box BoxInt (Fin 4)
-    gauge3 FZ           = mkRotor 2 (vec3Box 1 (-1) 2)
-    gauge3 (FS FZ)      = mkRotor (-1) (vec3Box 0 2 1)
-    gauge3 (FS (FS FZ)) = mkRotor 1 (vec3Box 2 1 (-1))
+    gauge3 : Fin 3 -> Maxel BoxInt (Fin 2, Fin 2) (Fin 2, Fin 2) GeneralForm
+    gauge3 FZ           = quatMaxel 2 1 (-1) 2
+    gauge3 (FS FZ)      = quatMaxel (-1) 0 2 1
+    gauge3 (FS (FS FZ)) = quatMaxel 1 2 1 (-1)
 ```
 
 ---

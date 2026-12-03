@@ -29,7 +29,7 @@ public export
        tel   = MkStepTel 400 4 True
        dom2  = tabulateFinBox {n = 2} (\_ => 1)
        mId2  = toGeneralMaxel (blueMetric {n = 2})
-       wTr   = wilsonSignedTraceProp blueMetric (spatialRotationRotor 0 1)
+       wTr   = wilsonSignedTraceMaxelProp 2 transposeMaxel unitMatJ
        spec  = setBox (the Nat 0) 1 (singletonBox (the Nat 1) 2)
        gSh   = gibbsLevelShare spec (MkProportion 1 3) 1
        coh   = ensembleCoherenceShare [vec2Box 3 4, vec2Box 5 12]
