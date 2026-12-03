@@ -22,12 +22,13 @@ checkVariationalAndWave =
       q0       = vec2Box 0 0
       q1       = vec2Box 2 3
       q2       = vec2Box 4 6
-      geoOk    = eulerLagrangeResidual g2 zeroGrad2 q0 q1 q2 == BoxLeaf &&
+      geoOk    = eulerLagrangeResidual g2 emptyHMSet q0 q1 q2 == BoxLeaf &&
                  canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
                  trajectoryAction g2 zeroPot2 [q0, q1, q2] == 26
+      quarticV  = polyX * polyX * polyX * polyX
       st0       = (singletonBox (the (Fin 1) FZ) 2, singletonBox (the (Fin 1) FZ) (-5))
-      st6       = symplecticVerletSteps 6 cubicGrad st0
-      stBack    = flipPhaseMomentum (symplecticVerletSteps 6 cubicGrad (flipPhaseMomentum st6))
+      st6       = symplecticVerletStepsPoly 6 quarticV st0
+      stBack    = flipPhaseMomentum (symplecticVerletStepsPoly 6 quarticV (flipPhaseMomentum st6))
       verletOk  = stBack == st0
       mPow      = powWith (toGeneralMaxel (blueMetric {n = 2})) composeMaxel (symplecticTransferMaxel2 2 1) 12
       invM      = setMaxelEdge FZ FZ (1 - 1 * 2 * 2) $
