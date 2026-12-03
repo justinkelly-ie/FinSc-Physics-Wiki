@@ -108,14 +108,14 @@ checkGaugeAndSpin =
   in gamOk && wignerOk && wilsonOk
   where
     link3 : Fin 3 -> Fin 3 -> Rotor
-    link3 FZ (FS FZ)           = MkRotor 1 (vec3Box 1 2 0)
-    link3 (FS FZ) (FS (FS FZ)) = MkRotor 2 (vec3Box 0 (-1) 1)
+    link3 FZ (FS FZ)           = mkRotor 1 (vec3Box 1 2 0)
+    link3 (FS FZ) (FS (FS FZ)) = mkRotor 2 (vec3Box 0 (-1) 1)
     link3 _ _                  = spatialRotationRotor 1 1
 
     gauge3 : Fin 3 -> Rotor
-    gauge3 FZ           = MkRotor 2 (vec3Box 1 (-1) 2)
-    gauge3 (FS FZ)      = MkRotor (-1) (vec3Box 0 2 1)
-    gauge3 (FS (FS FZ)) = MkRotor 1 (vec3Box 2 1 (-1))
+    gauge3 FZ           = mkRotor 2 (vec3Box 1 (-1) 2)
+    gauge3 (FS FZ)      = mkRotor (-1) (vec3Box 0 2 1)
+    gauge3 (FS (FS FZ)) = mkRotor 1 (vec3Box 2 1 (-1))
 ```
 
 ---
