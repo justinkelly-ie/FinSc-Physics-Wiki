@@ -24,7 +24,7 @@ checkVariationalAndWave =
       q2       = vec2Box 4 6
       geoOk    = eulerLagrangeResidual g2 emptyHMSet q0 q1 q2 == BoxLeaf &&
                  canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
-                 trajectoryAction g2 zeroPot2 [q0, q1, q2] == 26
+                 trajectoryAction g2 emptyHMSet [q0, q1, q2] == 26
       quarticV  = polyX * polyX * polyX * polyX
       st0       = (singletonBox (the (Fin 1) FZ) 2, singletonBox (the (Fin 1) FZ) (-5))
       st6       = symplecticVerletStepsPoly 6 quarticV st0
@@ -55,15 +55,6 @@ checkVariationalAndWave =
       waveOk    = r3 == psi3 && rP == psiP
   in geoOk && verletOk && transOk && freezeOk && waveOk
   where
-    zeroGrad2 : Box BoxInt (Fin 2) -> Box BoxInt (Fin 2)
-    zeroGrad2 _ = BoxLeaf
-
-    zeroPot2 : Box BoxInt (Fin 2) -> BoxInt
-    zeroPot2 _ = 0
-
-    cubicGrad : Box BoxInt (Fin 1) -> Box BoxInt (Fin 1)
-    cubicGrad q = scaleM (MkBoxInt 3) (q .*. q)
-
     actStream : TimeStream OpenFuture BoxInt
     actStream = MkTimeStream 0 (\t => if t == 2 then StreamSkip else StreamYield 5)
 ```
