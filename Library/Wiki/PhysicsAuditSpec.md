@@ -29,14 +29,14 @@ checkVariationalAndWave =
       st6       = symplecticVerletSteps 6 cubicGrad st0
       stBack    = flipPhaseMomentum (symplecticVerletSteps 6 cubicGrad (flipPhaseMomentum st6))
       verletOk  = stBack == st0
-      mPow      = powWith idMaxel2 composeMaxel (symplecticTransferMaxel2 2 1) 12
+      mPow      = powWith (toGeneralMaxel (blueMetric {n = 2})) composeMaxel (symplecticTransferMaxel2 2 1) 12
       invM      = setMaxelEdge FZ FZ (1 - 1 * 2 * 2) $
                   setMaxelEdge FZ (FS FZ) (-2) $
                   setMaxelEdge (FS FZ) FZ (1 * 2) $
                   singletonMaxelEdge (FS FZ) (FS FZ) 1
       vInit     = vec2Box 3 (-2)
       vNext     = evolveSymplecticTransfer2 12 2 1 vInit
-      vBack     = actMaxelR (powWith idMaxel2 composeMaxel invM 12) vNext
+      vBack     = actMaxelR (powWith (toGeneralMaxel (blueMetric {n = 2})) composeMaxel invM 12) vNext
       transOk   = detMaxel2 mPow == 1 && vBack == vInit
       solidAct  = freezeTrajectoryAction (MkGohBound {capacity = 4} 4) 10 actStream
       freezeOk  = solidAct.relicState == 20 &&
