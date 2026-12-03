@@ -1,0 +1,24 @@
+[package]
+name = "FinSc-Physics-Wiki"
+version = "0.1.0"
+ipkg = "FinSc-Physics-Wiki.ipkg"
+
+[custom.all.FinSc-Box]
+type = "local"
+path = "../FinSc-Box"
+ipkg = "FinSc-Box.ipkg"
+
+[custom.all.FinSc-Space]
+type = "local"
+path = "../FinSc-Space"
+ipkg = "FinSc-Space.ipkg"
+
+[custom.all.FinSc-Lens]
+type = "local"
+path = "../FinSc-Lens"
+ipkg = "FinSc-Lens.ipkg"
+
+[custom.all.FinSc-Physics]
+type = "local"
+path = "../FinSc-Physics"
+ipkg = "FinSc-Physics.ipkg"
