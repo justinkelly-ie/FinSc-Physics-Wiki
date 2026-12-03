@@ -17,46 +17,90 @@ import FinScPhysics
 ```idris
 public export
 checkVariationalAndWave : Bool
-checkVariationalAndWave =
-  let g2       = blueMetric {n = 2}
-      q0       = vec2Box 0 0
-      q1       = vec2Box 2 3
-      q2       = vec2Box 4 6
-      geoOk    = eulerLagrangeResidual g2 emptyHMSet q0 q1 q2 == BoxLeaf &&
-                 canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
-                 trajectoryAction g2 emptyHMSet [q0, q1, q2] == 26
-      quarticV  = polyX * polyX * polyX * polyX
-      st0       = (singletonBox (the (Fin 1) FZ) 2, singletonBox (the (Fin 1) FZ) (-5))
-      st6       = symplecticVerletStepsPoly 6 quarticV st0
-      stBack    = flipPhaseMomentum (symplecticVerletStepsPoly 6 quarticV (flipPhaseMomentum st6))
-      verletOk  = stBack == st0
-      mPow      = powWith (toGeneralMaxel (blueMetric {n = 2})) composeMaxel (symplecticTransferMaxel2 2 1) 12
-      invM      = setMaxelEdge FZ FZ (1 - 1 * 2 * 2) $
-                  setMaxelEdge FZ (FS FZ) (-2) $
-                  setMaxelEdge (FS FZ) FZ (1 * 2) $
-                  singletonMaxelEdge (FS FZ) (FS FZ) 1
-      vInit     = vec2Box 3 (-2)
-      vNext     = evolveSymplecticTransfer2 12 2 1 vInit
-      vBack     = actMaxelR (powWith (toGeneralMaxel (blueMetric {n = 2})) composeMaxel invM 12) vNext
-      transOk   = detMaxel2 mPow == 1 && vBack == vInit
-      solidAct  = freezeTrajectoryAction (MkGohBound {capacity = 4} 4) 10 actStream
-      freezeOk  = solidAct.relicState == 20 &&
-                  solidAct.yieldsConsumed == 4 &&
-                  solidAct.stepsConsumed == 5 &&
-                  solidAct.freezeReason == YieldExhausted
-      s3        = (spaceBasis {n = 3}).unitAxes
-      psi3      = singletonBox (the (Space 3) [0, 0, 0]) 4 <+> singletonBox (the (Space 3) [1, 0, -1]) (-3)
-      (a3, b3)  = evolveKleinGordon 3 s3 2 (BoxLeaf, psi3)
-      (r3, _)   = evolveKleinGordon 3 s3 2 (b3, a3)
-      sPure     = (pureMSetBasis 2).unitAxes
-      psiP      = singletonBox (mkPureCoord [0, 0]) 5 <+> singletonBox (mkPureCoord [1, 1]) (-2)
-      (aP, bP)  = evolveKleinGordon 2 sPure 1 (BoxLeaf, psiP)
-      (rP, _)   = evolveKleinGordon 2 sPure 1 (bP, aP)
-      waveOk    = r3 == psi3 && rP == psiP
-  in geoOk && verletOk && transOk && freezeOk && waveOk
+checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
   where
+    geoOk : Bool
+    geoOk =
+      let g2 = blueMetric {n = 2}
+          q0 = vec2Box 0 0
+          q1 = vec2Box 2 3
+          q2 = vec2Box 4 6
+      in eulerLagrangeResidual g2 emptyHMSet q0 q1 q2 == BoxLeaf &&
+         canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
+         trajectoryAction g2 emptyHMSet [q0, q1, q2] == 26
+
+    verletOk : Bool
+    verletOk =
+      let quarticV = polyX * polyX * polyX * polyX
+          st0      = (singletonBox (the (Fin 1) FZ) 2, singletonBox (the (Fin 1) FZ) (-5))
+          st6      = symplecticVerletSteps 6 quarticV st0
+          stBack   = flipPhaseMomentum (symplecticVerletSteps 6 quarticV (flipPhaseMomentum st6))
+      in stBack == st0
+
+    trans1DOFOk : Bool
+    trans1DOFOk = detPow == 1 && vBack == vInit
+      where
+        dom1 : Box BoxInt (Fin 1)
+        dom1 = singletonBox FZ (MkBoxInt 1)
+        id1 : Maxel BoxInt (Fin 1) (Fin 1) GeneralForm
+        id1 = toGeneralMaxel (idMaxelOn dom1)
+        id21 : Maxel BoxInt (Fin 2, Fin 1) (Fin 2, Fin 1) GeneralForm
+        id21 = kroneckerMaxel (toGeneralMaxel (blueMetric {n = 2})) id1
+        k1 : Maxel BoxInt (Fin 1) (Fin 1) SymForm
+        k1 = singletonMaxelEdge FZ FZ (MkBoxInt 1)
+        mPow : Maxel BoxInt (Fin 2, Fin 1) (Fin 2, Fin 1) GeneralForm
+        mPow = powWith id21 composeMaxel (symplecticTransferMaxel dom1 2 k1) 12
+        invM : Maxel BoxInt (Fin 2, Fin 1) (Fin 2, Fin 1) GeneralForm
+        invM =
+          kroneckerMaxel (singletonMaxelEdge {a = Fin 2, b = Fin 2, form = GeneralForm} FZ FZ (MkBoxInt (-3))) id1 <+>
+          kroneckerMaxel (fromListMaxel {a = Fin 2, b = Fin 2, form = GeneralForm}
+                            [(FZ, FS FZ, MkBoxInt (-2)), (FS FZ, FZ, MkBoxInt 2), (FS FZ, FS FZ, MkBoxInt 1)])
+                         id1
+        vInit : Box BoxInt (Fin 2, Fin 1)
+        vInit = fromListBox [((FZ, FZ), MkBoxInt 3), ((FS FZ, FZ), MkBoxInt (-2))]
+        vBack : Box BoxInt (Fin 2, Fin 1)
+        vBack = actMaxelR (powWith id21 composeMaxel invM 12) (evolveSymplecticTransfer 12 dom1 2 k1 vInit)
+        detPow : BoxInt
+        detPow = lookupMaxel (FZ, FZ) (FZ, FZ) mPow * lookupMaxel (FS FZ, FZ) (FS FZ, FZ) mPow -
+                 lookupMaxel (FZ, FZ) (FS FZ, FZ) mPow * lookupMaxel (FS FZ, FZ) (FZ, FZ) mPow
+
+    trans2DOFOk : Bool
+    trans2DOFOk = qp2 == fromListBox [((FZ, FZ), MkBoxInt 1), ((FZ, FS FZ), MkBoxInt (-2))]
+      where
+        dom2 : Box BoxInt (Fin 2)
+        dom2 = tabulateFinBox (\_ => 1)
+        kCoup : Maxel BoxInt (Fin 2) (Fin 2) SymForm
+        kCoup = fromListMaxel [(FZ, FZ, MkBoxInt 2), (FZ, FS FZ, MkBoxInt (-1)), (FS FZ, FS FZ, MkBoxInt 2)]
+        qpInit : Box BoxInt (Fin 2, Fin 2)
+        qpInit = fromListBox [((FZ, FZ), MkBoxInt 2), ((FZ, FS FZ), MkBoxInt (-1))]
+        qp2 : Box BoxInt (Fin 2, Fin 2)
+        qp2 = evolveSymplecticTransfer 3 dom2 1 kCoup qpInit
+
+    transOk : Bool
+    transOk = trans1DOFOk && trans2DOFOk
+
     actStream : TimeStream OpenFuture BoxInt
     actStream = MkTimeStream 0 (\t => if t == 2 then StreamSkip else StreamYield 5)
+
+    freezeOk : Bool
+    freezeOk =
+      let solidAct = freezeTrajectoryAction (MkGohBound {capacity = 4} 4) 10 actStream
+      in solidAct.relicState == 20 &&
+         solidAct.yieldsConsumed == 4 &&
+         solidAct.stepsConsumed == 5 &&
+         solidAct.freezeReason == YieldExhausted
+
+    waveOk : Bool
+    waveOk =
+      let s3       = (spaceBasis {n = 3}).unitAxes
+          psi3     = singletonBox (the (Space 3) [0, 0, 0]) 4 <+> singletonBox (the (Space 3) [1, 0, -1]) (-3)
+          (a3, b3) = evolveKleinGordon 3 s3 2 (BoxLeaf, psi3)
+          (r3, _)  = evolveKleinGordon 3 s3 2 (b3, a3)
+          sPure    = (pureMSetBasis 2).unitAxes
+          psiP     = singletonBox (mkPureCoord [0, 0]) 5 <+> singletonBox (mkPureCoord [1, 1]) (-2)
+          (aP, bP) = evolveKleinGordon 2 sPure 1 (BoxLeaf, psiP)
+          (rP, _)  = evolveKleinGordon 2 sPure 1 (bP, aP)
+      in r3 == psi3 && rP == psiP
 ```
 
 ---
@@ -71,7 +115,8 @@ checkGaugeAndSpin =
             setBox (FZ, FS FZ) (-1) $
             setBox (FS FZ, FZ) 3 $
             singletonBox (the (Fin 2, Fin 2) (FS FZ, FS FZ)) (-4)
-      q0  = bispinorQuadrance psi
+      qSum = the (Box BoxInt (Fin 2, Fin 2) -> BoxInt) (\v => v <.> v)
+      q0   = qSum psi
       cliffOk = composeMaxel diracGamma2 diracGamma2 == negM diracId4 &&
                 anticommuteMaxel diracGamma0 diracGamma2 == emptyMaxel &&
                 anticommuteMaxel diracGamma0 diracGamma5 == emptyMaxel &&
@@ -79,18 +124,22 @@ checkGaugeAndSpin =
                 anticommuteMaxel diracGamma1 diracGamma5 == emptyMaxel &&
                 anticommuteMaxel diracGamma2 diracGamma5 == emptyMaxel
       gamOk = cliffOk &&
-              bispinorQuadrance (actMaxelR diracGamma0 psi) == q0 &&
-              bispinorQuadrance (actMaxelR diracGamma1 psi) == q0 &&
-              bispinorQuadrance (actMaxelR diracGamma2 psi) == q0 &&
-              bispinorQuadrance (actMaxelR diracGamma5 psi) == q0
+              qSum (actMaxelR diracGamma0 psi) == q0 &&
+              qSum (actMaxelR diracGamma1 psi) == q0 &&
+              qSum (actMaxelR diracGamma2 psi) == q0 &&
+              qSum (actMaxelR diracGamma5 psi) == q0
       -- Non-commuting Wigner-Thomas chiral spinor boost composition
       d1  = dihedron2 3 0 0 (-1)
       d2  = dihedron2 2 0 1 0
       d12 = composeMaxel d2 d1
       d21 = composeMaxel d1 d2
-      wignerOk = not (chiralRotorMaxel d12 == chiralRotorMaxel d21) &&
-                 composeMaxel (chiralRotorMaxel d2) (chiralRotorMaxel d1) == chiralRotorMaxel d12 &&
-                 diracScalarPairing (actMaxelR (chiralRotorMaxel d12) psi) ==
+      c1  = chiralPairMaxel adjugateMaxel2 d1
+      c2  = chiralPairMaxel adjugateMaxel2 d2
+      c12 = chiralPairMaxel adjugateMaxel2 d12
+      c21 = chiralPairMaxel adjugateMaxel2 d21
+      wignerOk = not (c12 == c21) &&
+                 composeMaxel c2 c1 == c12 &&
+                 diracScalarPairing (actMaxelR c12 psi) ==
                  detMaxel2 d12 * diracScalarPairing psi
       -- 3-vertex non-Abelian pure-Maxel Wilson-loop gauge invariance
       link3' = \u, v => composeMaxel (gauge3 u) (composeMaxel (link3 u v) (transposeMaxel (gauge3 v)))
@@ -140,8 +189,7 @@ checkConservationAndThermal =
                 ensembleCoherenceDeficit mixed > 0 &&
                 isUnitShare (ensembleCoherenceShare mixed)
       -- Gibbs partition normalization + thermal monotonicity + ExternalLens
-      spec : Box BoxInt Nat
-      spec = setBox (the Nat 0) 2 $ setBox (the Nat 1) 1 $ singletonBox (the Nat 2) 3
+      spec  = 2 + polyX + 3 * polyX * polyX
       qLow  = MkProportion 1 4
       qHigh = MkProportion 3 4
       pSumL = addProportion (gibbsLevelShare spec qLow 0)

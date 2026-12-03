@@ -14,8 +14,8 @@ import FinScPhysics
 
 | Module | Role | Extra Types | Rationale |
 | :--- | :--- | :--- | :--- |
-| `FinScPhysics.Variational` | Discrete Euler–Lagrange, symplectic Verlet & `O(log n)` transfer `Maxel`, sparse Klein–Gordon | **0** | Composes `MultisetAlgebra`, `Maxel`, `TimeStream`, `GohBound`, and `powWith`. |
-| `FinScPhysics.GaugeSpin` | Sparse Clifford/Dirac `kroneckerMaxel`, chiral `Rotor` action, lattice Wilson loops | **0** | Composes `Maxel`, `kroneckerMaxel`, `Rotor`, and `Proportion`. |
+| `FinScPhysics.Variational` | Discrete Euler–Lagrange, symplectic Verlet & `O(log n)` N-DOF transfer `Maxel`, sparse Klein–Gordon | **0** | Composes `MultisetAlgebra`, `Maxel`, `kroneckerMaxel`, `TimeStream`, `GohBound`, `iterateN`, and `powWith`. |
+| `FinScPhysics.GaugeSpin` | Sparse Clifford/Dirac `kroneckerMaxel`, chiral `chiralPairMaxel`, lattice Wilson loops | **0** | Composes `Maxel`, `kroneckerMaxel`, and `Proportion`. |
 | `FinScPhysics.Conservation` | Kirchhoff `[D_V, G]`, doubly-stochastic `Maxel`, coherence share & Gibbs `Proportion` | **0** | Composes `SymForm`/`AntisymForm` `Maxel`, `Proportion`, and `ExternalLens`. |
 | `FinScPhysics` | Public Layer 4 re-export facade | **0** | Re-exports Layers 1–3 alongside `FinScPhysics.*`. |
 
@@ -27,10 +27,10 @@ public export
   (let pOk   = MkProportion 1 2
        hSpec = MkHorizonSpec (BoundedTime 2) 0 2
        tel   = MkStepTel 400 4 True
-       dom2  = tabulateFinBox {n = 2} (\_ => 1)
+       dom2  = tabulateFinBox {c = MultisetBit, n = 2} (\_ => OneBit)
        mId2  = toGeneralMaxel (blueMetric {n = 2})
        wTr   = wilsonSignedTraceMaxelProp 2 transposeMaxel unitMatJ
-       spec  = setBox (the Nat 0) 1 (singletonBox (the Nat 1) 2)
+       spec  = 1 + 2 * polyX
        gSh   = gibbsLevelShare spec (MkProportion 1 3) 1
        coh   = ensembleCoherenceShare [vec2Box 3 4, vec2Box 5 12]
    in isValidProportion pOk &&
