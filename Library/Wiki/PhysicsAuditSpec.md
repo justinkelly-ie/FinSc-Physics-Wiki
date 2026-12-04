@@ -42,35 +42,35 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
       where
         dom1 : Box BoxInt (Fin 1)
         dom1 = singletonBox FZ (MkBoxInt 1)
-        id1 : Maxel BoxInt (Fin 1) (Fin 1) GeneralForm
-        id1 = toGeneralMaxel (idMaxelOn dom1)
-        id21 : Maxel BoxInt (Fin 2, Fin 1) (Fin 2, Fin 1) GeneralForm
-        id21 = kroneckerMaxel (toGeneralMaxel (blueMetric {n = 2})) id1
-        k1 : Maxel BoxInt (Fin 1) (Fin 1) SymForm
-        k1 = singletonMaxelEdge FZ FZ (MkBoxInt 1)
-        mPow : Maxel BoxInt (Fin 2, Fin 1) (Fin 2, Fin 1) GeneralForm
-        mPow = powWith id21 composeMaxel (symplecticTransferMaxel dom1 2 k1) 12
-        invM : Maxel BoxInt (Fin 2, Fin 1) (Fin 2, Fin 1) GeneralForm
+        id1 : Box (Box BoxInt (Fin 1)) (Fin 1)
+        id1 = idNestedOn dom1
+        id21 : Box (Box BoxInt (Fin 2, Fin 1)) (Fin 2, Fin 1)
+        id21 = kroneckerNested (blueMetric {n = 2}) id1
+        k1 : Box (Box BoxInt (Fin 1)) (Fin 1)
+        k1 = singletonNestedBox FZ FZ (MkBoxInt 1)
+        mPow : Box (Box BoxInt (Fin 2, Fin 1)) (Fin 2, Fin 1)
+        mPow = powWith id21 composeNested (symplecticTransferBox dom1 2 k1) 12
+        invM : Box (Box BoxInt (Fin 2, Fin 1)) (Fin 2, Fin 1)
         invM =
-          kroneckerMaxel (singletonMaxelEdge {a = Fin 2, b = Fin 2, form = GeneralForm} FZ FZ (MkBoxInt (-3))) id1 <+>
-          kroneckerMaxel (fromListMaxel {a = Fin 2, b = Fin 2, form = GeneralForm}
-                            [(FZ, FS FZ, MkBoxInt (-2)), (FS FZ, FZ, MkBoxInt 2), (FS FZ, FS FZ, MkBoxInt 1)])
-                         id1
+          kroneckerNested (singletonNestedBox (the (Fin 2) FZ) FZ (MkBoxInt (-3))) id1 <+>
+          kroneckerNested (fromListNestedBox
+                             [(the (Fin 2) FZ, FS FZ, MkBoxInt (-2)), (FS FZ, FZ, MkBoxInt 2), (FS FZ, FS FZ, MkBoxInt 1)])
+                          id1
         vInit : Box BoxInt (Fin 2, Fin 1)
         vInit = fromListBox [((FZ, FZ), MkBoxInt 3), ((FS FZ, FZ), MkBoxInt (-2))]
         vBack : Box BoxInt (Fin 2, Fin 1)
-        vBack = actMaxelR (powWith id21 composeMaxel invM 12) (evolveSymplecticTransfer 12 dom1 2 k1 vInit)
+        vBack = actNestedR (powWith id21 composeNested invM 12) (evolveSymplecticTransfer 12 dom1 2 k1 vInit)
         detPow : BoxInt
-        detPow = lookupMaxel (FZ, FZ) (FZ, FZ) mPow * lookupMaxel (FS FZ, FZ) (FS FZ, FZ) mPow -
-                 lookupMaxel (FZ, FZ) (FS FZ, FZ) mPow * lookupMaxel (FS FZ, FZ) (FZ, FZ) mPow
+        detPow = lookupNestedBox (FZ, FZ) (FZ, FZ) mPow * lookupNestedBox (FS FZ, FZ) (FS FZ, FZ) mPow -
+                 lookupNestedBox (FZ, FZ) (FS FZ, FZ) mPow * lookupNestedBox (FS FZ, FZ) (FZ, FZ) mPow
 
     trans2DOFOk : Bool
     trans2DOFOk = qp2 == fromListBox [((FZ, FZ), MkBoxInt 1), ((FZ, FS FZ), MkBoxInt (-2))]
       where
         dom2 : Box BoxInt (Fin 2)
         dom2 = tabulateFinBox (\_ => 1)
-        kCoup : Maxel BoxInt (Fin 2) (Fin 2) SymForm
-        kCoup = fromListMaxel [(FZ, FZ, MkBoxInt 2), (FZ, FS FZ, MkBoxInt (-1)), (FS FZ, FS FZ, MkBoxInt 2)]
+        kCoup : Box (Box BoxInt (Fin 2)) (Fin 2)
+        kCoup = fromListSymNested [(FZ, FZ, MkBoxInt 2), (FZ, FS FZ, MkBoxInt (-1)), (FS FZ, FS FZ, MkBoxInt 2)]
         qpInit : Box BoxInt (Fin 2, Fin 2)
         qpInit = fromListBox [((FZ, FZ), MkBoxInt 2), ((FZ, FS FZ), MkBoxInt (-1))]
         qp2 : Box BoxInt (Fin 2, Fin 2)
@@ -105,7 +105,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
 
 ---
 
-## 2. Clifford/Dirac `Maxel` Algebra, Chiral `Rotor` Action & Lattice Gauge Holonomy
+## 2. Clifford/Dirac Nested-`Box` Algebra, Chiral Double-Cover Action & Lattice Gauge Holonomy
 
 ```idris
 public export
@@ -117,46 +117,46 @@ checkGaugeAndSpin =
             singletonBox (the (Fin 2, Fin 2) (FS FZ, FS FZ)) (-4)
       qSum = the (Box BoxInt (Fin 2, Fin 2) -> BoxInt) (\v => v <.> v)
       q0   = qSum psi
-      cliffOk = composeMaxel diracGamma2 diracGamma2 == negM diracId4 &&
-                anticommuteMaxel diracGamma0 diracGamma2 == emptyMaxel &&
-                anticommuteMaxel diracGamma0 diracGamma5 == emptyMaxel &&
-                anticommuteMaxel diracGamma1 diracGamma2 == emptyMaxel &&
-                anticommuteMaxel diracGamma1 diracGamma5 == emptyMaxel &&
-                anticommuteMaxel diracGamma2 diracGamma5 == emptyMaxel
+      cliffOk = composeNested diracGamma2 diracGamma2 == negM diracId4 &&
+                anticommuteNested diracGamma0 diracGamma2 == BoxLeaf &&
+                anticommuteNested diracGamma0 diracGamma5 == BoxLeaf &&
+                anticommuteNested diracGamma1 diracGamma2 == BoxLeaf &&
+                anticommuteNested diracGamma1 diracGamma5 == BoxLeaf &&
+                anticommuteNested diracGamma2 diracGamma5 == BoxLeaf
       gamOk = cliffOk &&
-              qSum (actMaxelR diracGamma0 psi) == q0 &&
-              qSum (actMaxelR diracGamma1 psi) == q0 &&
-              qSum (actMaxelR diracGamma2 psi) == q0 &&
-              qSum (actMaxelR diracGamma5 psi) == q0
+              qSum (actNestedR diracGamma0 psi) == q0 &&
+              qSum (actNestedR diracGamma1 psi) == q0 &&
+              qSum (actNestedR diracGamma2 psi) == q0 &&
+              qSum (actNestedR diracGamma5 psi) == q0
       -- Non-commuting Wigner-Thomas chiral spinor boost composition
       d1  = dihedron2 3 0 0 (-1)
       d2  = dihedron2 2 0 1 0
-      d12 = composeMaxel d2 d1
-      d21 = composeMaxel d1 d2
-      c1  = chiralPairMaxel adjugateMaxel2 d1
-      c2  = chiralPairMaxel adjugateMaxel2 d2
-      c12 = chiralPairMaxel adjugateMaxel2 d12
-      c21 = chiralPairMaxel adjugateMaxel2 d21
+      d12 = composeNested d2 d1
+      d21 = composeNested d1 d2
+      c1  = chiralPairBox adjugateBox2 d1
+      c2  = chiralPairBox adjugateBox2 d2
+      c12 = chiralPairBox adjugateBox2 d12
+      c21 = chiralPairBox adjugateBox2 d21
       wignerOk = not (c12 == c21) &&
-                 composeMaxel c2 c1 == c12 &&
-                 diracScalarPairing (actMaxelR c12 psi) ==
-                 detMaxel2 d12 * diracScalarPairing psi
-      -- 3-vertex non-Abelian pure-Maxel Wilson-loop gauge invariance
-      link3' = \u, v => composeMaxel (gauge3 u) (composeMaxel (link3 u v) (transposeMaxel (gauge3 v)))
-      w3Orig = composePathMaxel link3 FZ [FS FZ, FS (FS FZ)] FZ
-      w3Gaug = composePathMaxel link3' FZ [FS FZ, FS (FS FZ)] FZ
-      wilsonOk = wilsonSignedTraceMaxelProp 4 transposeMaxel w3Orig == wilsonSignedTraceMaxelProp 4 transposeMaxel w3Gaug
+                 composeNested c2 c1 == c12 &&
+                 diracScalarPairing (actNestedR c12 psi) ==
+                 detBox2 d12 * diracScalarPairing psi
+      -- 3-vertex non-Abelian pure-nested-Box Wilson-loop gauge invariance
+      link3' = \u, v => composeNested (gauge3 u) (composeNested (link3 u v) (transposeNested (gauge3 v)))
+      w3Orig = composePathNested link3 FZ [FS FZ, FS (FS FZ)] FZ
+      w3Gaug = composePathNested link3' FZ [FS FZ, FS (FS FZ)] FZ
+      wilsonOk = wilsonSignedTraceBoxProp 4 transposeNested w3Orig == wilsonSignedTraceBoxProp 4 transposeNested w3Gaug
   in gamOk && wignerOk && wilsonOk
   where
-    link3 : Fin 3 -> Fin 3 -> Maxel BoxInt (Fin 2, Fin 2) (Fin 2, Fin 2) GeneralForm
-    link3 FZ (FS FZ)           = quatMaxel 1 1 2 0
-    link3 (FS FZ) (FS (FS FZ)) = quatMaxel 2 0 (-1) 1
-    link3 _ _                  = quatMaxel 1 1 0 0
+    link3 : Fin 3 -> Fin 3 -> Box (Box BoxInt (Fin 2, Fin 2)) (Fin 2, Fin 2)
+    link3 FZ (FS FZ)           = quatBox 1 1 2 0
+    link3 (FS FZ) (FS (FS FZ)) = quatBox 2 0 (-1) 1
+    link3 _ _                  = quatBox 1 1 0 0
 
-    gauge3 : Fin 3 -> Maxel BoxInt (Fin 2, Fin 2) (Fin 2, Fin 2) GeneralForm
-    gauge3 FZ           = quatMaxel 2 1 (-1) 2
-    gauge3 (FS FZ)      = quatMaxel (-1) 0 2 1
-    gauge3 (FS (FS FZ)) = quatMaxel 1 2 1 (-1)
+    gauge3 : Fin 3 -> Box (Box BoxInt (Fin 2, Fin 2)) (Fin 2, Fin 2)
+    gauge3 FZ           = quatBox 2 1 (-1) 2
+    gauge3 (FS FZ)      = quatBox (-1) 0 2 1
+    gauge3 (FS (FS FZ)) = quatBox 1 2 1 (-1)
 ```
 
 ---
@@ -172,11 +172,8 @@ checkConservationAndThermal =
       nB = the (Space 2) [1, 0]
       nC = the (Space 2) [0, 1]
       nD = the (Space 2) [1, 1]
-      gGraph : Maxel BoxInt (Space 2) (Space 2) SymForm
-      gGraph = setMaxelEdge nA nB 4 $
-               setMaxelEdge nA nC 2 $
-               setMaxelEdge nB nD 5 $
-               singletonMaxelEdge nC nD 3
+      gGraph : Box (Box BoxInt (Space 2)) (Space 2)
+      gGraph = fromListSymNested [(nA, nB, MkBoxInt 4), (nA, nC, MkBoxInt 2), (nB, nD, MkBoxInt 5), (nC, nD, MkBoxInt 3)]
       vNode  = setBox nA (MkBoxInt 12) $ setBox nB (MkBoxInt 7) $ singletonBox nD (MkBoxInt (-3))
       cur    = nodalCurrents gGraph vNode
       diss   = networkDissipation gGraph vNode
