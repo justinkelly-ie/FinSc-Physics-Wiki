@@ -61,8 +61,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
         vBack : Box BoxInt (Fin 2, Fin 1)
         vBack = actNestedR (powWith id21 composeNested invM 12) (evolveSymplecticTransfer 12 dom1 2 k1 vInit)
         detPow : BoxInt
-        detPow = lookupNestedBox (FZ, FZ) (FZ, FZ) mPow * lookupNestedBox (FS FZ, FZ) (FS FZ, FZ) mPow -
-                 lookupNestedBox (FZ, FZ) (FS FZ, FZ) mPow * lookupNestedBox (FS FZ, FZ) (FZ, FZ) mPow
+        detPow = detOn [(FZ, FZ), (FS FZ, FZ)] mPow
 
     trans2DOFOk : Bool
     trans2DOFOk = qp2 == fromListBox [((FZ, FZ), MkBoxInt 1), ((FZ, FS FZ), MkBoxInt (-2))]
@@ -70,7 +69,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
         dom2 : Box BoxInt (Fin 2)
         dom2 = tabulateFinBox (\_ => 1)
         kCoup : Box (Box BoxInt (Fin 2)) (Fin 2)
-        kCoup = fromListSymNested [(FZ, FZ, MkBoxInt 2), (FZ, FS FZ, MkBoxInt (-1)), (FS FZ, FS FZ, MkBoxInt 2)]
+        kCoup = fromListMirroredNested id [(FZ, FZ, MkBoxInt 2), (FZ, FS FZ, MkBoxInt (-1)), (FS FZ, FS FZ, MkBoxInt 2)]
         qpInit : Box BoxInt (Fin 2, Fin 2)
         qpInit = fromListBox [((FZ, FZ), MkBoxInt 2), ((FZ, FS FZ), MkBoxInt (-1))]
         qp2 : Box BoxInt (Fin 2, Fin 2)
@@ -173,7 +172,7 @@ checkConservationAndThermal =
       nC = the (Space 2) [0, 1]
       nD = the (Space 2) [1, 1]
       gGraph : Box (Box BoxInt (Space 2)) (Space 2)
-      gGraph = fromListSymNested [(nA, nB, MkBoxInt 4), (nA, nC, MkBoxInt 2), (nB, nD, MkBoxInt 5), (nC, nD, MkBoxInt 3)]
+      gGraph = fromListMirroredNested id [(nA, nB, MkBoxInt 4), (nA, nC, MkBoxInt 2), (nB, nD, MkBoxInt 5), (nC, nD, MkBoxInt 3)]
       vNode  = setBox nA (MkBoxInt 12) $ setBox nB (MkBoxInt 7) $ singletonBox nD (MkBoxInt (-3))
       cur    = nodalCurrents gGraph vNode
       diss   = networkDissipation gGraph vNode
