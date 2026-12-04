@@ -22,9 +22,9 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
     geoOk : Bool
     geoOk =
       let g2 = blueMetric {n = 2}
-          q0 = vec2Box 0 0
-          q1 = vec2Box 2 3
-          q2 = vec2Box 4 6
+          q0 = fromSeqBox [0, 0]
+          q1 = fromSeqBox [2, 3]
+          q2 = fromSeqBox [4, 6]
       in eulerLagrangeResidual g2 emptyHMSet q0 q1 q2 == BoxLeaf &&
          canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
          trajectoryAction g2 emptyHMSet [q0, q1, q2] == 26
@@ -129,18 +129,18 @@ checkGaugeAndSpin =
               qSum (actNestedR diracGamma2 psi) == q0 &&
               qSum (actNestedR diracGamma5 psi) == q0
       -- Non-commuting Wigner-Thomas chiral spinor boost composition
-      d1  = dihedron2 3 0 0 (-1)
-      d2  = dihedron2 2 0 1 0
+      d1  = dihedron 3 0 0 (-1)
+      d2  = dihedron 2 0 1 0
       d12 = composeNested d2 d1
       d21 = composeNested d1 d2
-      c1  = chiralPairBox adjugateBox2 d1
-      c2  = chiralPairBox adjugateBox2 d2
-      c12 = chiralPairBox adjugateBox2 d12
-      c21 = chiralPairBox adjugateBox2 d21
+      c1  = chiralPairBox adjugate d1
+      c2  = chiralPairBox adjugate d2
+      c12 = chiralPairBox adjugate d12
+      c21 = chiralPairBox adjugate d21
       wignerOk = not (c12 == c21) &&
                  composeNested c2 c1 == c12 &&
                  diracScalarPairing (actNestedR c12 psi) ==
-                 detBox2 d12 * diracScalarPairing psi
+                 det d12 * diracScalarPairing psi
       -- 3-vertex non-Abelian pure-nested-Box Wilson-loop gauge invariance
       link3' = \u, v => composeNested (gauge3 u) (composeNested (link3 u v) (transposeNested (gauge3 v)))
       w3Orig = composePathNested link3 FZ [FS FZ, FS (FS FZ)] FZ
@@ -179,8 +179,10 @@ checkConservationAndThermal =
       diss   = networkDissipation gGraph vNode
       kirchOk = totalMassBox cur == 0 && diss > 0
       -- Ensemble chromogeometric coherence deficit & [0, 1] share
-      aligned = [vec2Box 3 4, vec2Box 6 8, vec2Box 9 12]
-      mixed   = [vec2Box 3 4, vec2Box 4 3]
+      aligned : List (Box BoxInt (Fin 2))
+      aligned = [fromSeqBox [3, 4], fromSeqBox [6, 8], fromSeqBox [9, 12]]
+      mixed   : List (Box BoxInt (Fin 2))
+      mixed   = [fromSeqBox [3, 4], fromSeqBox [4, 3]]
       cohOk   = ensembleCoherenceDeficit aligned == 0 &&
                 ensembleCoherenceShare aligned == MkProportion 1 1 &&
                 ensembleCoherenceDeficit mixed > 0 &&
