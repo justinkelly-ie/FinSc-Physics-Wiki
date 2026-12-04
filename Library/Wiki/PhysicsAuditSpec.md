@@ -106,6 +106,8 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
 
 ## 2. Clifford/Dirac Nested-`Box` Algebra, Chiral Double-Cover Action & Lattice Gauge Holonomy
 
+(See [`DihedronGeneralAlgebraSpec.md`](DihedronGeneralAlgebraSpec.md) for why these `Fin 2` `dihedron`, `unitMatJ`, `adjugate`, and `quatUnitI/J/K` blocks arise as concrete two-key specializations of Layers 1–2 general `Ord k` nested-`Box` and `HereditaryMSet` `hyperOp` algebra.)
+
 ```idris
 public export
 checkGaugeAndSpin : Bool

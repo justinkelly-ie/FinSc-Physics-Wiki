@@ -12,6 +12,7 @@ depends = base >= 0.8.0
 
 modules = Wiki.PhysicsSterlingSpec
         , Wiki.PhysicsAuditSpec
+        , Wiki.DihedronGeneralAlgebraSpec
         , Wiki.Main
 
 main       = Wiki.Main
