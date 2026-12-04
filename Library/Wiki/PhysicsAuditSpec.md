@@ -216,12 +216,4 @@ checkCrossLayerFacade =
      (stateNetSum stA1 == 0) &&
      (sumHMSet (packEvolutionStateToRoot BoxLeaf dpB) == 0) &&
      (fieldCoreQuadranceShare (spaceBasis {n = 2}) [3, 4] [5, 7] dpA == MkProportion 1 1)
-
-public export
-checkPhysicsAuditSuite : Bool
-checkPhysicsAuditSuite =
-  checkVariationalAndWave &&
-  checkGaugeAndSpin &&
-  checkConservationAndThermal &&
-  checkCrossLayerFacade
 ```
