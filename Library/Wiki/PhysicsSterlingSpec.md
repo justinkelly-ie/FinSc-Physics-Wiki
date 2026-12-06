@@ -1,6 +1,6 @@
 # Sterling Definitions in `FinSc-Physics`
 
-`FinSc-Physics` sits at **Layer 4** above `FinSc-Box -> FinSc-Space -> FinSc-Lens` and introduces **0 new `data` or `record` types**. Every physical law—discrete variational mechanics, symplectic Verlet, sparse $N$D Klein–Gordon wave propagation, Clifford/Dirac nested-`Box` algebra, chiral double-cover boosts, non-Abelian lattice gauge holonomy, reciprocal Kirchhoff conservation, doubly-stochastic coarse-graining, ensemble coherence, and `exp`-free Gibbs partition shares—is expressed purely over Sterling-certified nested `Box`, `HereditaryMSet`, `Proportion`, `HorizonSpec`, and `ExternalLens`.
+`FinSc-Physics` sits at **Layer 4** above `FinSc-Box -> FinSc-Space -> FinSc-Lens` and introduces **0 new `data` or `record` types**. Every physical law—discrete variational mechanics, symplectic Verlet, sparse $N$D Klein–Gordon wave propagation, Clifford/Dirac nested-`Box` algebra, chiral double-cover boosts, non-Abelian lattice gauge holonomy, reciprocal Kirchhoff conservation, doubly-stochastic coarse-graining, ensemble coherence, and `exp`-free Gibbs partition shares—is expressed purely over Sterling-certified nested `Box`, `RecBox`, `Proportion`, `HorizonSpec`, and `ExternalLens`.
 
 ```idris
 module Wiki.PhysicsSterlingSpec

@@ -1,6 +1,6 @@
 # Layer 4 Algebraic Law Audit Suite (`FinSc-Physics`)
 
-`FinSc-Physics-Wiki` verifies the distilled Layer 4 physics laws alongside the cross-layer `Space 2` / `PureMultiset` integration check, keeping lower-layer (`FinSc-Box`, `FinSc-Space`, `FinSc-Lens`) test ownership cleanly separated in their respective `*-Wiki` suites.
+`FinSc-Physics-Wiki` verifies the distilled Layer 4 physics laws alongside the cross-layer `Space 2` / `(RecBox BoxInt)` integration check, keeping lower-layer (`FinSc-Box`, `FinSc-Space`, `FinSc-Lens`) test ownership cleanly separated in their respective `*-Wiki` suites.
 
 ```idris
 module Wiki.PhysicsAuditSpec
@@ -25,9 +25,9 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
           q0 = fromSeqBox [0, 0]
           q1 = fromSeqBox [2, 3]
           q2 = fromSeqBox [4, 6]
-      in eulerLagrangeResidual g2 emptyHMSet q0 q1 q2 == BoxLeaf &&
+      in eulerLagrangeResidual g2 emptyRecBox q0 q1 q2 == BoxLeaf &&
          canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
-         trajectoryAction g2 emptyHMSet [q0, q1, q2] == 26
+         trajectoryAction g2 emptyRecBox [q0, q1, q2] == 26
 
     verletOk : Bool
     verletOk =
@@ -95,8 +95,8 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
           psi3     = singletonBox (the (Space 3) [0, 0, 0]) 4 <+> singletonBox (the (Space 3) [1, 0, -1]) (-3)
           (a3, b3) = evolveKleinGordon 3 s3 2 (BoxLeaf, psi3)
           (r3, _)  = evolveKleinGordon 3 s3 2 (b3, a3)
-          sPure    = (pureMSetBasis 2).unitAxes
-          psiP     = singletonBox (mkPureCoord [0, 0]) 5 <+> singletonBox (mkPureCoord [1, 1]) (-2)
+          sPure    = (recBoxBasis 2).unitAxes
+          psiP     = singletonBox (mkRecBoxCoord [0, 0]) 5 <+> singletonBox (mkRecBoxCoord [1, 1]) (-2)
           (aP, bP) = evolveKleinGordon 2 sPure 1 (BoxLeaf, psiP)
           (rP, _)  = evolveKleinGordon 2 sPure 1 (bP, aP)
       in r3 == psi3 && rP == psiP
@@ -106,7 +106,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
 
 ## 2. Clifford/Dirac Nested-`Box` Algebra, Chiral Double-Cover Action & Lattice Gauge Holonomy
 
-(See [`DihedronGeneralAlgebraSpec.md`](DihedronGeneralAlgebraSpec.md) for why these `Fin 2` `dihedron`, `unitMatJ`, `adjugate`, and `quatUnitI/J/K` blocks arise as concrete two-key specializations of Layers 1–2 general `Ord k` nested-`Box` and `HereditaryMSet` `hyperOp` algebra.)
+(See [`DihedronGeneralAlgebraSpec.md`](DihedronGeneralAlgebraSpec.md) for why these `Fin 2` `dihedron`, `unitMatJ`, `adjugate`, and `quatUnitI/J/K` blocks arise as concrete two-key specializations of Layers 1–2 general `Ord k` nested-`Box` and `RecBox` `hyperOp` algebra.)
 
 ```idris
 public export
@@ -196,8 +196,8 @@ checkConservationAndThermal =
                             (addProportion (gibbsLevelShare spec qLow 1) (gibbsLevelShare spec qLow 2))
       thermOk = pSumL == MkProportion 1 1 &&
                 propLt (meanEnergyProp spec qLow) (meanEnergyProp spec qHigh)
-      lensOk = case observeLinearWith (homogPolyLens 2 100 13) (spreadZHMSet 2) of
-                 MkPureObs _ polyVal _ => polyVal == evalHomogPolyHMSet 2 (spreadZHMSet 2) 100 13
+      lensOk = case observeLinearWith (homogPolyLens 2 100 13) (spreadZ 2) of
+                 MkPureObs _ polyVal _ => polyVal == evalHomogPoly 2 (spreadZ 2) 100 13
   in kirchOk && cohOk && thermOk && lensOk
 ```
 
@@ -210,13 +210,13 @@ public export
 checkCrossLayerFacade : Bool
 checkCrossLayerFacade =
   let dpA = seedBoundDipole (spaceBasis {n = 2}) [4, 5] [4, 6] 10
-      dpB = seedBoundDipole (pureMSetBasis 2)     [4, 5] [4, 6] 10
+      dpB = seedBoundDipole (recBoxBasis 2)     [4, 5] [4, 6] 10
       eaA = MkEndAudit dpA 400 True True True 0
       (stA1, _) = stepDynamicsWith (spaceBasis {n = 2}) (canonDynamicsParams ModeLinear) dpA
   in isValidEndAudit eaA &&
      isJust (toSubsetBy isValidEndAudit eaA) &&
      (stateQuadrance dpA == 400) &&
      (stateNetSum stA1 == 0) &&
-     (sumHMSet (packEvolutionStateToRoot emptyHMSet dpB) == 0) &&
+     (totalMassRecBox (packEvolutionStateToRoot emptyRecBox dpB) == 0) &&
      (fieldCoreQuadranceShare (spaceBasis {n = 2}) [3, 4] [5, 7] dpA == MkProportion 1 1)
 ```

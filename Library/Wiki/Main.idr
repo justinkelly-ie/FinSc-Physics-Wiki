@@ -26,7 +26,7 @@ main = do
   if vOk && gOk && dOk && cOk && fOk
     then do
       putStrLn "  [PhysicsAuditSpec]    Variational, GaugeSpin, Conservation & Cross-Layer checks verified."
-      putStrLn "  [DihedronGeneralSpec] General Ord k / HereditaryMSet -> Fin 2 Dihedron bridge verified."
+      putStrLn "  [DihedronGeneralSpec] General Ord k / RecBox -> Fin 2 Dihedron bridge verified."
       putStrLn "ALL FINSC-PHYSICS CHECKS PASSED"
     else do
       putStrLn "FINSC-PHYSICS WIKI SUITE FAILED"
