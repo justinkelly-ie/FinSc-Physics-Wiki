@@ -1,3 +1,7 @@
+---
+title: FinSc-Physics-Wiki README
+---
+
 # FinSc-Physics-Wiki
 
 **Layer 4 Sterling definitions, `QTT 0` compile-time checks, and algebraic physics verification suite for [`FinSc-Physics`](../FinSc-Physics).**
@@ -12,7 +16,7 @@
 
 ```bash
 cd FinSc-Physics-Wiki
-idris2 --build FinSc-Physics-Wiki.ipkg
+idris2 --build finsc-physics-wiki.ipkg
 ./build/exec/finsc-physics-wiki
 ```
 
