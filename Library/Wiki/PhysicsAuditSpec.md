@@ -217,6 +217,6 @@ checkCrossLayerFacade =
      isJust (toSubsetBy isValidEndAudit eaA) &&
      (stateQuadrance dpA == 400) &&
      (stateNetSum stA1 == 0) &&
-     (sumHMSet (packEvolutionStateToRoot BoxLeaf dpB) == 0) &&
+     (sumHMSet (packEvolutionStateToRoot emptyHMSet dpB) == 0) &&
      (fieldCoreQuadranceShare (spaceBasis {n = 2}) [3, 4] [5, 7] dpA == MkProportion 1 1)
 ```
