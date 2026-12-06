@@ -30,7 +30,7 @@ Given **any** two keys `(k0, k1) : (k, k)` of any `Ord k` type, the four planar 
 - **Green swap (`R`):** `setMirroredEdge id k0 k1 1 BoxLeaf`
 - **Antisymmetric turn (`J`):** `setMirroredEdge negWeight k0 k1 (-1) BoxLeaf`
 
-Every determinant (`detOn [k0, k1]`), projective classification (`classifyPlaneOn (k0, k1)`), and nilpotent null difference (`(R - J)^2 = 0`) behaves **identically** whether `(k0, k1)` is `(FZ, FS FZ) : Fin 2` or `(emptyRecBox, wrapRecBox emptyRecBox) : (RecBox BoxInt)`.
+Every determinant (`detOn` over `{k0, k1}`), projective classification (`classifyPlaneOn (k0, k1)`), and nilpotent null difference (`(R - J)^2 = 0`) behaves **identically** whether `(k0, k1)` is `(FZ, FS FZ) : Fin 2` or `(emptyRecBox, wrapRecBox emptyRecBox) : (RecBox BoxInt)`.
 
 ```idris
 public export
@@ -59,8 +59,8 @@ public export
        grK  = setMirroredEdge id k0 k1 (MkBoxInt 1) BoxLeaf
        jK   = setMirroredEdge negWeight k0 k1 (MkBoxInt (-1)) BoxLeaf
        epsK = subM grK jK
-   in (detOn [FZ, FS FZ] finA == detOn [k0, k1] hmA) &&
-      (detOn [FZ, FS FZ] finP == detOn [k0, k1] hmP) &&
+   in (det finA == detOn (setBox k0 OneBit (singletonBox k1 OneBit)) hmA) &&
+      (det finP == detOn (setBox k0 OneBit (singletonBox k1 OneBit)) hmP) &&
       (traceNested finP == traceNested hmP) &&
       (classifyPlaneOn (FZ, FS FZ) finP == classifyPlaneOn (k0, k1) hmP) &&
       (composeNested epsK epsK == BoxLeaf)) = True
@@ -186,7 +186,7 @@ checkDihedronGeneralAlgebra =
       wilsonF = wilsonSignedTraceBoxProp 2 transposeNested finD
       wilsonH = wilsonSignedTraceBoxProp 2 transposeNested hmD
   in (dDiag == e1) && (dOff == o1) &&
-     (composeNested hmD hmAdj == scaleM (detOn [k0, k1] hmD) idK) &&
+     (composeNested hmD hmAdj == scaleM (detOn (setBox k0 OneBit (singletonBox k1 OneBit)) hmD) idK) &&
      (wilsonF == wilsonH) &&
      (composeNested nilK nilK == BoxLeaf) &&
      (composeNested gi gi == negM i4) &&

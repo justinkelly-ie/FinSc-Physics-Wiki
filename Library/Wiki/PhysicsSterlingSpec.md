@@ -26,8 +26,8 @@ public export
 0 prfPhysicsFacadeSterling :
   (let pOk   = MkProportion 1 2
        hSpec = MkHorizonSpec (BoundedTime 2) 0 2
-       tel   = MkStepTel 400 4 True
-       dom2  = tabulateFinBox {v = MultisetBit, n = 2} (\_ => OneBit)
+       tel   = (400, 4, True)
+       dom2  = finSupportBox 2
        mId2  = blueMetric {n = 2}
        wTr   = wilsonSignedTraceBoxProp 2 transposeNested unitMatJ
        spec  = 1 + 2 * polyX

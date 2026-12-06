@@ -61,7 +61,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
         vBack : Box BoxInt (Fin 2, Fin 1)
         vBack = actNestedR (powWith id21 composeNested invM 12) (evolveSymplecticTransfer 12 dom1 2 k1 vInit)
         detPow : BoxInt
-        detPow = detOn [(FZ, FZ), (FS FZ, FZ)] mPow
+        detPow = detOn (setBox (FZ, FZ) OneBit (singletonBox (FS FZ, FZ) OneBit)) mPow
 
     trans2DOFOk : Bool
     trans2DOFOk = qp2 == fromListBox [((FZ, FZ), MkBoxInt 1), ((FZ, FS FZ), MkBoxInt (-2))]
@@ -144,8 +144,9 @@ checkGaugeAndSpin =
                  det d12 * diracScalarPairing psi
       -- 3-vertex non-Abelian pure-nested-Box Wilson-loop gauge invariance
       link3' = \u, v => composeNested (gauge3 u) (composeNested (link3 u v) (transposeNested (gauge3 v)))
-      w3Orig = composePathNested link3 FZ [FS FZ, FS (FS FZ)] FZ
-      w3Gaug = composePathNested link3' FZ [FS FZ, FS (FS FZ)] FZ
+      loop3  = the (Fin 4 -> Fin 3) (\case FZ => FZ; FS FZ => FS FZ; FS (FS FZ) => FS (FS FZ); FS (FS (FS _)) => FZ)
+      w3Orig = composePathNested {m = 2} link3  loop3
+      w3Gaug = composePathNested {m = 2} link3' loop3
       wilsonOk = wilsonSignedTraceBoxProp 4 transposeNested w3Orig == wilsonSignedTraceBoxProp 4 transposeNested w3Gaug
   in gamOk && wignerOk && wilsonOk
   where
