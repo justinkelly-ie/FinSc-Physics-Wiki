@@ -27,7 +27,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
           q2 = fromSeqBox [4, 6]
       in eulerLagrangeResidual g2 emptyRecBox q0 q1 q2 == BoxLeaf &&
          canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
-         trajectoryAction g2 emptyRecBox [q0, q1, q2] == 26
+         trajectoryAction g2 emptyRecBox (fromSeqBox {n = 3} [q0, q1, q2]) == 26
 
     verletOk : Bool
     verletOk =

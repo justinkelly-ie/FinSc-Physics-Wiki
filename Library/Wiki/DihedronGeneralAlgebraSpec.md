@@ -119,14 +119,14 @@ prfGeneralZ2CollapsesToDiagOffOnTwoKeys = Refl
 
 ## 3. `RecBox` `hyperOp` (`+`, `*`, `^`) vs. Matrix Block Reflection
 
-In matrix form over `Fin 2`, diagonal matrices (`R`, `diagEmbedNested`) and off-diagonal swap/reflection matrices (`S`, `J`) obey conjugation sign flips such as $J \cdot R = -R \cdot J$ and $(R - J)^2 = 0$, while `lightConeBoxHMSet t x` separates null propagation ($t = x$) from timelike separation ($t > x$).
+In matrix form over `Fin 2`, diagonal matrices (`R`, `diagEmbedNested`) and off-diagonal swap/reflection matrices (`S`, `J`) obey conjugation sign flips such as $J \cdot R = -R \cdot J$ and $(R - J)^2 = 0$, while `lightConeRecBox t x` separates null propagation ($t = x$) from timelike separation ($t > x$).
 
 Inside the parent–child `RecBox` tower (`FinScBox.RecBox`), those exact phenomena arise at the purely algebraic level of **`hyperOp` (`0 = +`, `1 = *`, `2 = ^`)** without fixing matrix dimensions:
 - **`hyperOp 0` (`unionRecBox`, `+`):** outer multiplicity superposition with zero-annihilation `[M, M^a] = []`.
 - **`hyperOp 1` (`mulRecBox`, `*`):** bilinear key addition `[a] * [b] = [a + b]`.
 - **`hyperOp 2` (`caretRecBox`, `^`):** bilinear key multiplication `[a] ^ [b] = [a * b]`.
   - **Child-exponent inversion `m ^ [[-1]]` (`scaleChildrenRecBox (-1) m`):** flips inner signs (`x^k |-> x^(-k)`, satisfying `polyX * scaleChildrenRecBox (-1) polyX == 1`), distinct from outer multiplicity negation `-m = scaleRecBox (-1) m`.
-  - **Null vs. interior partition (`caretNestedRecBox a b`):** runs `a ^ b` (`hyperOp 2`) and splits zero keys (`[]`) from non-zero interior keys (`partitionNullInteriorRecBox`). On light-cone states `lightConeBoxHMSet t x = {[t + x] : 1, [t - x] : 1}`, null boundary points (`t == x`) yield a non-empty `[]` diagonal null sector whereas strict interior pairs yield `emptyRecBox` in the null channel—independently of any `Fin 2` matrix chart.
+  - **Null vs. interior partition (`caretNestedRecBox a b`):** runs `a ^ b` (`hyperOp 2`) and splits zero keys (`[]`) from non-zero interior keys (`partitionNullInteriorRecBox`). On light-cone states `lightConeRecBox t x = {[t + x] : 1, [t - x] : 1}`, null boundary points (`t == x`) yield a non-empty `[]` diagonal null sector whereas strict interior pairs yield `emptyRecBox` in the null channel—independently of any `Fin 2` matrix chart.
 
 ```idris
 public export
@@ -134,8 +134,8 @@ public export
   (let x   = polyX
        xIn = scaleChildrenRecBox (-1) x
        sw  = wrapRecBox (scalarKeyRecBox 2) <+> wrapRecBox (scalarKeyRecBox (-3))
-       lc0 = lightConeBoxHMSet 3 3
-       lc1 = lightConeBoxHMSet 5 3
+       lc0 = lightConeRecBox 3 3
+       lc1 = lightConeRecBox 5 3
        n0  = caretNestedRecBox lc0 lc0
        n1  = caretNestedRecBox lc1 lc1
    in (x * xIn == 1) &&
