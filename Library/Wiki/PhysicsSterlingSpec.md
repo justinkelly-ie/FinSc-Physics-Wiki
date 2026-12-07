@@ -14,7 +14,7 @@ import FinScPhysics
 
 | Module | Role | Extra Types | Rationale |
 | :--- | :--- | :--- | :--- |
-| `FinScPhysics.Variational` | Discrete Euler–Lagrange, symplectic Verlet & `O(log n)` N-DOF transfer `Box`, sparse Klein–Gordon | **0** | Composes `MultisetAlgebra`, nested `Box`, `kroneckerNested`, `TimeStream`, `GohBound`, `iterateN`, and `powWith`. |
+| `FinScPhysics.Variational` | Discrete Euler–Lagrange, symplectic Verlet & `O(log n)` N-DOF transfer `Box`, sparse Klein–Gordon | **0** | Composes `MultisetAlgebra`, nested `Box`, `kroneckerNested`, `Stream`, `GohBound`, `iterateN`, and `powWith`. |
 | `FinScPhysics.GaugeSpin` | Sparse Clifford/Dirac `kroneckerNested`, chiral `chiralPairBox`, lattice Wilson loops | **0** | Composes nested `Box`, `kroneckerNested`, and `Proportion`. |
 | `FinScPhysics.Conservation` | Kirchhoff `[D_V, G]`, doubly-stochastic kernels, coherence share & Gibbs `Proportion` | **0** | Composes nested `Box`, `Proportion`, and `ExternalLens`. |
 | `FinScPhysics` | Public Layer 4 re-export facade | **0** | Re-exports Layers 1–3 alongside `FinScPhysics.*`. |

@@ -78,15 +78,15 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
     transOk : Bool
     transOk = trans1DOFOk && trans2DOFOk
 
-    actStream : TimeStream OpenFuture BoxInt
-    actStream = MkTimeStream 0 (\t => if t == 2 then StreamSkip else StreamYield 5)
+    actStream : Stream OpenFuture BoxInt
+    actStream = MkStream 0 (\t => if t == 2 then StreamSkip else StreamYield 5)
 
     freezeOk : Bool
     freezeOk =
-      let solidAct = freezeTrajectoryAction (MkGohBound {capacity = 4} 4) 10 actStream
+      let solidAct = freezeTrajectoryAction (MkGohBound 4) 10 actStream
       in solidAct.relicState == 20 &&
-         solidAct.yieldsConsumed == 4 &&
-         solidAct.stepsConsumed == 5 &&
+         ssYieldsUsed solidAct == 4 &&
+         ssStepsUsed solidAct == 5 &&
          solidAct.freezeReason == YieldExhausted
 
     waveOk : Bool
