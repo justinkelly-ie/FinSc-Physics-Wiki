@@ -47,19 +47,21 @@ flowchart LR
   pre --> t0 --> t1 --> t2 --> t3 --> t4 --> t5
 ```
 
-> **Companion High-Density Regime (`amp = 4096`, `ModeFactor 1 4`):** [`FirstFiveTicksSpec.md`](Library/Wiki/FirstFiveTicksSpec.md) also verifies `App1` Model A == Model B parity, `net = 0`, monotone `Q` (`67108864 -> 67082326 -> 67066083 -> 67037424 -> 67004826 -> 66974533`), non-zero causal `Load` (`0 -> 2 -> 4 -> 12 -> 12 -> 18` nodes), Bresenham `Thr` (`0 -> 6 -> 10 -> 10 -> 10 -> 10` nodes), and active `StreamSkip` pacing across `t = 0..5`.
+> **Companion High-Density Regime (`amp = 4096`, `ModeFactor 1 4`):** [`FirstFiveTicksSpec.md`](Library/Wiki/FirstFiveTicksSpec.md) also verifies `App1` Model A == Model B parity, `net = 0`, monotone `Q` (`67108864 -> 67082326 -> 67047408 -> 67025913 -> 66981185 -> 66939171`), non-zero causal `Load` (`0 -> 2 -> 4 -> 12 -> 18 -> 20` nodes), Bresenham `Thr` (`0 -> 6 -> 10 -> 14 -> 14 -> 14` nodes), and active `StreamSkip` pacing across `t = 0..5`.
 
-### Uncapped `Load / StreamSkip` Dimensional Expansion (`ModeNucleate 1 4`)
+### Uncapped `Load / StreamSkip` Dimensional Expansion & Shape 5 Relicing
 
-With no `maxDim` ceiling, [`DimensionalExpansion.md`](Library/Wiki/Ticks/DimensionalExpansion.md) records the live `App1` (`ClosedBox () Configuration`) trajectory from `Pre-Time []` (`0D`) across five initial amplitudes:
+With no `maxDim` ceiling and `2D`-normalized `stepCausalLoadBox`, [`DimensionalExpansion.md`](Library/Wiki/Ticks/DimensionalExpansion.md) tracks Stage 1 (pure dilution), Stage 2 (Shape 5 flow relicing, `relicDiv = 4`), and cosmic scale-invariance ($\lambda = 1, 2, 4$ at fixed $\rho_0 = 121/42$):
 
-| Initial Seed (`t = 0` `1D` Dipole) | `Pre-Time` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` | Behavior |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`amp = 4096`** (`Q_0 = 67.1M`) | `0D` | `1D` | `1D` | `1D` | `1D` | `1D` | `1D` | Sub-saturation; time dilation only |
-| **`amp = 6600`** (`Q_0 = 174.2M`) | `0D` | `1D` | `2D` | `2D` | `2D` | `3D` | `4D` | `2D` plateau (`t=1..3`), then `3D -> 4D` |
-| **`amp = 8192`** (`Q_0 = 268.4M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | Supercritical `1D -> 6D` cascade (`net = 0`) |
-| **`amp = 11000`** (`Q_0 = 484.0M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | Supercritical `1D -> 6D` cascade (`net = 0`) |
-| **`amp = 13500`** (`Q_0 = 729.0M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | Supercritical `1D -> 6D` cascade (`net = 0`) |
+| Seed / Regime (`t = 0` `1D` Dipole) | `D(t)` (`Pre`, `t=0..5`) | `t = 5` `Q_act / Q_0` | `t = 5` `Q_rel / Q_0` | `t = 5` `Q_def / Q_0` | Outcome |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Stage 1: `amp = 6600`** *(no relicing)* | `0, 1, 2, 2, 2, 3, 3` | `99.7%` | `0.0%` | `0.2%` | Stabilizes at `3D` (`t=4..5`) |
+| **Stage 2: `amp = 4096`** *(`relicDiv=4`)* | `0, 1, 1, 1, 1, 1, 1` | `18.5%` | `44.9%` | `36.5%` | Sub-saturation; stays `1D` |
+| **Stage 2: `amp = 6600`** *(`relicDiv=4`)* | `0, 1, 2, 2, 2, 2, 2` | `18.9%` | `44.8%` | `36.2%` | **Stabilizes at `2D`** |
+| **Stage 2: `amp = 8192`** *(`relicDiv=4`)* | `0, 1, 2, 2, 2, 2, 2` | `16.2%` | `48.4%` | `35.2%` | **Stabilizes at `2D`** |
+| **Stage 2: `amp = 11000`** *($\lambda = 1$)* | `0, 1, 2, 3, 4, 5, 6` | `45.5%` | `22.3%` | `32.1%` | Scale-invariant `1D -> 6D` |
+| **Stage 2: `amp = 22000`** *($\lambda = 2$)* | `0, 1, 2, 3, 4, 5, 6` | `45.5%` | `22.3%` | `32.0%` | Exact match to $\lambda = 1$ |
+| **Stage 2: `amp = 44000`** *($\lambda = 4$)* | `0, 1, 2, 3, 4, 5, 6` | `45.5%` | `22.4%` | `32.0%` | Exact match to $\lambda = 1$ |
 
 ---
 

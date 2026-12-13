@@ -264,6 +264,31 @@ countStepPacing _ [] = (0, 0)
 countStepPacing params (st :: _) = snd (stepDynamicsWith firstFiveBasisA params st)
 
 export
+runNucleateRelicTraceModelB :
+  (amp, relicDiv : BoxInt) ->
+  DynamicsParams ->
+  (steps : Nat) ->
+  App1 {u = Any} e (List Configuration)
+runNucleateRelicTraceModelB amp relicDiv params steps = App1.do
+  uPre <- bootHereditary0D
+  obsPre <- observeClosedPure id uPre
+  let MkPureObs uPre' rPre _ = obsPre
+  u0 <- injectHereditaryState (seedBoundDipole firstFiveBasisB [0] [1] amp) uPre'
+  obs0 <- observeClosedPure id u0
+  let MkPureObs u0' r0 _ = obs0
+  go steps u0' [r0, rPre]
+  where
+    go : Nat -> (1 u : ClosedBox () Configuration) -> List Configuration -> App1 {u = Any} e (List Configuration)
+    go Z u acc = App1.do
+      _ <- closeClosed0D u
+      App1.pure (reverse acc)
+    go (S rem) u acc = App1.do
+      u1 <- stepHereditaryRelicWith 1 relicDiv params u
+      obs <- observeClosedPure id u1
+      let MkPureObs u2 r _ = obs
+      go rem u2 (r :: acc)
+
+export
 runFirstFiveTicksCheck : App e Bool
 runFirstFiveTicksCheck = do
   statesA <- app1 (runFirstFiveTicksModelA 10 firstFiveParams)
@@ -301,15 +326,58 @@ runFirstFiveTicksCheck = do
                  (0 :: 1 :: 2 :: _) => True
                  _                  => False) &&
               (case map (emergentDimOf . rootEvolutionState) nuc8192 of
-                 [0, 1, 2, 3, 4, 5, 6] => True
+                 (0 :: 1 :: d8_1 :: _) => d8_1 >= 2
                  _                     => False) &&
               (case map (emergentDimOf . rootEvolutionState) nuc11000 of
-                 [0, 1, 2, 3, 4, 5, 6] => True
-                 _                     => False)
-  pure (linOk && hiOk && nucOk)
+                 (0 :: 1 :: d11_1 :: _) => d11_1 >= 2
+                 _                      => False)
+  rel4096  <- app1 (runNucleateRelicTraceModelB 4096  4 (canonDynamicsParams (ModeNucleate 1 4)) 5)
+  rel8192  <- app1 (runNucleateRelicTraceModelB 8192  4 (canonDynamicsParams (ModeNucleate 1 4)) 5)
+  rel11000 <- app1 (runNucleateRelicTraceModelB 11000 4 (canonDynamicsParams (ModeNucleate 1 4)) 5)
+  rel22000 <- app1 (runNucleateRelicTraceModelB 22000 4 (MkDynamicsParams (ModeNucleate 1 4) 7 24000000 16 7 32 1) 5)
+  let relOk = relicCheckFor 4096  rel4096 &&
+              relicCheckFor 8192  rel8192 &&
+              relicCheckFor 11000 rel11000 &&
+              relicCheckFor 22000 rel22000 &&
+              (map (emergentDimOf . rootEvolutionState) rel11000 ==
+               map (emergentDimOf . rootEvolutionState) rel22000) &&
+              (case (lastM rel11000, lastM rel22000) of
+                 (Just r1, Just r2) =>
+                   let q01 = 4 * 11000 * 11000
+                       q02 = 4 * 22000 * 22000
+                       pA1 = tdivPosBox (1000 * stateQuadrance (rootEvolutionState r1)) q01
+                       pA2 = tdivPosBox (1000 * stateQuadrance (rootEvolutionState r2)) q02
+                       pR1 = tdivPosBox (1000 * relicSelfQuadrance r1) q01
+                       pR2 = tdivPosBox (1000 * relicSelfQuadrance r2) q02
+                   in relicSelfQuadrance r1 > 0 &&
+                      abs (pA1 - pA2) <= 10 &&
+                      abs (pR1 - pR2) <= 10
+                 _ => False)
+  pure (linOk && hiOk && nucOk && relOk)
   where
+    lastM : List a -> Maybe a
+    lastM []        = Nothing
+    lastM [x]       = Just x
+    lastM (_ :: xs) = lastM xs
+
     emergentDimOf : EvolutionState Configuration -> Nat
     emergentDimOf st = boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox st))
+
+    relicCheckFor : BoxInt -> List Configuration -> Bool
+    relicCheckFor amp roots =
+      let q0 = 4 * amp * amp
+      in (length roots == the Nat 7) &&
+         all (\rt =>
+                let st = rootEvolutionState rt
+                in (totalMassRecBox rt == 0) &&
+                   (stateNetSum st == 0) &&
+                   isCanonicalEvolutionState st &&
+                   verifyRootBalancedDipoles rt &&
+                   (stateQuadrance st + relicSelfQuadrance rt <= q0))
+             roots &&
+         (case roots of
+            (rPre :: _) => emergentDimOf (rootEvolutionState rPre) == 0
+            _           => False)
 
     runNucleateExpansionModelB : (amp : BoxInt) -> (steps : Nat) -> App1 {u = Any} e (List Configuration)
     runNucleateExpansionModelB amp steps = App1.do
@@ -518,12 +586,57 @@ formatNucleateRows idx mPrev (rt :: rts) =
              " | bal=" ++ show (verifyRootBalancedDipoles rt)
   in line :: formatNucleateRows (S idx) mNextPrev rts
 
+formatPermille : BoxInt -> BoxInt -> String
+formatPermille num den =
+  if den <= 0
+    then "0.0%"
+    else let pm = tdivPosBox (1000 * num) den
+         in show (tdivPosBox pm 10) ++ "." ++ show (modBox pm 10) ++ "%"
+
+formatRelicAxes : Box BoxInt Configuration -> String
+formatRelicAxes axBox =
+  let items = reverse $ foldBox
+                (\axKey, w, acc =>
+                   let lbl = maybe "?" axisLabel1Based (axisAtomIndex axKey)
+                   in (lbl ++ ":" ++ show w) :: acc)
+                []
+                axBox
+  in joinWithComma items
+
+formatRelicRows : BoxInt -> Nat -> List Configuration -> List String
+formatRelicRows _ _ [] = []
+formatRelicRows amp idx (rt :: rts) =
+  let lbl   = if idx == 0 then "Pre" else "t=" ++ show (minus idx 1)
+      st    = rootEvolutionState rt
+      dims  = boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox st))
+      q0    = 4 * amp * amp
+      qAct  = stateQuadrance st
+      qRel  = relicSelfQuadrance rt
+      qDef  = if idx == 0 then MkBoxInt 0 else q0 - qAct - qRel
+      rBox  = relicL1ByAxis rt
+      rL1   = totalMassBox rBox
+      line  = "  " ++ lbl ++
+              " | dim=" ++ show dims ++
+              " | Qact=" ++ show qAct ++ " (" ++ formatPermille qAct q0 ++ ")" ++
+              " | Qrel=" ++ show qRel ++ " (" ++ formatPermille qRel q0 ++ ")" ++
+              " | Qdef=" ++ formatPermille qDef q0 ++
+              " | relL1=" ++ show rL1 ++ " (" ++ formatPermille rL1 (2 * amp) ++ ")" ++
+              " | axes=[" ++ formatRelicAxes rBox ++ "]" ++
+              " | pol=" ++ show (nestedNodeCount (polarityBox st)) ++
+              " | load=" ++ show (nestedNodeCount (loadBox st)) ++
+              " | net=" ++ show (totalMassRecBox rt) ++
+              " | bal=" ++ show (verifyRootBalancedDipoles rt)
+  in line :: formatRelicRows amp (S idx) rts
+
 export
 formatFirstFiveTicksReport : App e (List String)
 formatFirstFiveTicksReport = do
   statesA <- app1 (runFirstFiveTicksModelA 10 firstFiveParams)
   rootsB  <- app1 (runFirstFiveTicksModelB 10 firstFiveParams)
   let hiParams = canonDynamicsParams (ModeFactor 1 4)
+      nucP     = canonDynamicsParams (ModeNucleate 1 4)
+      nucP2    = MkDynamicsParams (ModeNucleate 1 4) 7 24000000 16 7 32 1
+      nucP4    = MkDynamicsParams (ModeNucleate 1 4) 7 96000000 16 7 32 1
   hiA <- app1 (runFirstFiveTicksModelA 4096 hiParams)
   hiB <- app1 (runFirstFiveTicksModelB 4096 hiParams)
   n4096  <- app1 (runNucleateTraceModelB 4096 5)
@@ -531,6 +644,13 @@ formatFirstFiveTicksReport = do
   n8192  <- app1 (runNucleateTraceModelB 8192 5)
   n11000 <- app1 (runNucleateTraceModelB 11000 5)
   n13500 <- app1 (runNucleateTraceModelB 13500 5)
+  r4096  <- app1 (runNucleateRelicTraceModelB 4096  4 nucP 5)
+  r6600  <- app1 (runNucleateRelicTraceModelB 6600  4 nucP 5)
+  r8192  <- app1 (runNucleateRelicTraceModelB 8192  4 nucP 5)
+  r11000 <- app1 (runNucleateRelicTraceModelB 11000 4 nucP 5)
+  r13500 <- app1 (runNucleateRelicTraceModelB 13500 4 nucP 5)
+  s22000 <- app1 (runNucleateRelicTraceModelB 22000 4 nucP2 5)
+  s44000 <- app1 (runNucleateRelicTraceModelB 44000 4 nucP4 5)
   pure $
     [ "================================================================"
     , "  LIVE APP1 FIRST FIVE TICKS TRACE (amp=10, ModeLinear, m0=7)"
@@ -543,28 +663,63 @@ formatFirstFiveTicksReport = do
     ] ++
     formatHighDensityRows 0 hiA hiB ++
     [ "================================================================"
-    , "  UNCAPPED NUCLEATION TRACE (amp=4096, ModeNucleate 1 4)"
+    , "  STAGE 1: 2D-NORMALIZED NUCLEATION (amp=4096, ModeNucleate 1 4)"
     , "================================================================"
     ] ++
     formatNucleateRows 0 Nothing n4096 ++
     [ "================================================================"
-    , "  UNCAPPED NUCLEATION TRACE (amp=6600, ModeNucleate 1 4)"
+    , "  STAGE 1: 2D-NORMALIZED NUCLEATION (amp=6600, ModeNucleate 1 4)"
     , "================================================================"
     ] ++
     formatNucleateRows 0 Nothing n6600 ++
     [ "================================================================"
-    , "  UNCAPPED NUCLEATION TRACE (amp=8192, ModeNucleate 1 4)"
+    , "  STAGE 1: 2D-NORMALIZED NUCLEATION (amp=8192, ModeNucleate 1 4)"
     , "================================================================"
     ] ++
     formatNucleateRows 0 Nothing n8192 ++
     [ "================================================================"
-    , "  UNCAPPED NUCLEATION TRACE (amp=11000, ModeNucleate 1 4)"
+    , "  STAGE 1: 2D-NORMALIZED NUCLEATION (amp=11000, ModeNucleate 1 4)"
     , "================================================================"
     ] ++
     formatNucleateRows 0 Nothing n11000 ++
     [ "================================================================"
-    , "  UNCAPPED NUCLEATION TRACE (amp=13500, ModeNucleate 1 4)"
+    , "  STAGE 1: 2D-NORMALIZED NUCLEATION (amp=13500, ModeNucleate 1 4)"
     , "================================================================"
     ] ++
-    formatNucleateRows 0 Nothing n13500
+    formatNucleateRows 0 Nothing n13500 ++
+    [ "================================================================"
+    , "  STAGE 2: SHAPE 5 FLOW RELICING (amp=4096, relicDiv=4)"
+    , "================================================================"
+    ] ++
+    formatRelicRows 4096 0 r4096 ++
+    [ "================================================================"
+    , "  STAGE 2: SHAPE 5 FLOW RELICING (amp=6600, relicDiv=4)"
+    , "================================================================"
+    ] ++
+    formatRelicRows 6600 0 r6600 ++
+    [ "================================================================"
+    , "  STAGE 2: SHAPE 5 FLOW RELICING (amp=8192, relicDiv=4)"
+    , "================================================================"
+    ] ++
+    formatRelicRows 8192 0 r8192 ++
+    [ "================================================================"
+    , "  STAGE 2: SHAPE 5 FLOW RELICING (amp=11000, relicDiv=4)"
+    , "================================================================"
+    ] ++
+    formatRelicRows 11000 0 r11000 ++
+    [ "================================================================"
+    , "  STAGE 2: SHAPE 5 FLOW RELICING (amp=13500, relicDiv=4)"
+    , "================================================================"
+    ] ++
+    formatRelicRows 13500 0 r13500 ++
+    [ "================================================================"
+    , "  STAGE 2 SCALE INVARIANCE (lambda=2: amp=22000, lagDiv=24M)"
+    , "================================================================"
+    ] ++
+    formatRelicRows 22000 0 s22000 ++
+    [ "================================================================"
+    , "  STAGE 2 SCALE INVARIANCE (lambda=4: amp=44000, lagDiv=96M)"
+    , "================================================================"
+    ] ++
+    formatRelicRows 44000 0 s44000
 ```

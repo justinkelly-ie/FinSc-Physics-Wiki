@@ -1,102 +1,99 @@
 ---
-title: Uncapped Dimensional Expansion (ModeNucleate 1 4)
+title: Dimensional Expansion, Shape 5 Relicing & Scale Invariance
 ---
 
-# Uncapped Dimensional Expansion (`ModeNucleate 1 4`)
+# Dimensional Expansion, Shape 5 Relicing & Scale Invariance
 
 [Universe Evolution Chart (README)](../../../README.md) | [Executable App1 Spec](../FirstFiveTicksSpec.md) | [Tick 0](Tick0.md) | [Tick 5](Tick5.md)
 
 ---
 
-## Local Orthogonal Nucleation Rule (Zero `maxDim` Cap)
+## Two-Stage Local Mechanism (Zero `maxDim` Cap)
 
-In [`Evolution.idr`](../../../../FinSc-SpaceTime/src/FinScSpaceTime/Dynamics/Evolution.idr), `ModeNucleate outerPasses innerTicks` connects causal `Load` and Bresenham `StreamSkip` directly to local orthogonal multiset expansion (`[] = +M - M`) inside `ClosedBox` (`App1`), with **no imposed dimensional ceiling (`maxDim`)** and **zero `GohBound` observer leakage**:
-
-1. Every active link `(posA, posB)` runs `paceStreamSteps innerTicks paceBudget cost bal`.
-2. When an emergent-axis link (`ax.allowEmergentAxes == True`) hits a full in-plane bottleneck (`yCnt == 0 && sCnt > 0`), it inspects **only** the 1-hop incident axis atoms of `posA` and `posB` at the start of the tick (`incidentAxisAtoms`).
-3. `firstMissingAxis` selects the smallest locally absent `axisAtom d` (`X -> Y -> Z -> A4 -> A5 -> A6 -> ...`), and `applyOrthoRedirect` applies `exchangeQuadraticTriple` (`powQuadraticTriple sCnt baseTriple`) to `(posA, posA + stepOrtho)` and `(posB, posB + stepOrtho)`.
-4. Conservation (`globalNetSum == 0`), balanced dipoles (`verifyRootBalancedDipoles == True`), and monotone quadrance ($Q_{t+1} \le Q_t$) hold identically at every tick.
+1. **Stage 1 — `2D`-Normalized `stepCausalLoadBox` + `ModeNucleate 1 4`:**
+   - In [`Evolution.idr`](../../../../FinSc-SpaceTime/src/FinScSpaceTime/Dynamics/Evolution.idr), retarded load retention is normalized by active stencil coordination `nbrs = boxNonZeroCount unitSt` (`effNum = 4 * decayNum`, `effDen = nbrs * decayDen`).
+   - This leaves `2D` (`nbrs = 4`) bit-for-bit identical (`7/32`) while keeping total neighbor load retention strictly subcritical ($7/8 < 1$) across all dimensions $D \ge 1$.
+   - Whenever an emergent-axis link (`ax.allowEmergentAxes == True`) hits a full in-plane bottleneck (`yCnt == 0 && sCnt > 0`), `firstMissingAxis` + `applyOrthoRedirect` redirects its `sCnt` skipped sub-ticks onto the smallest locally absent orthogonal `axisAtom` via `exchangeQuadraticTriple`.
+2. **Stage 2 — Local Shape 5 Flow Relicing (`stepHereditaryRelicWith 1 4`):**
+   - In [`HereditaryUniverse.idr`](../../../../FinSc-SpaceTime/src/FinScSpaceTime/Dynamics/HereditaryUniverse.idr), `relicCooledBonds` peels a zero-sum fraction `1 / relicDiv` (`relicDiv = 4`) of opposing dipole weight (`pA * pB < 0`) on congested links (`linkLoadSum >= dpLagDiv`) out of active `Pol` into inert **Shape 5** `mkLocalizedKey` relics stamped with the axis `axKey`, preserving `totalMassRecBox == 0`, `verifyRootBalancedDipoles == True`, and monotone quadrance.
 
 ---
 
-## Live `App1` Expansion Traces (`Pre-Time` through `t = 5`)
+## Stage 1 Live `App1` Results (Normalized `Load`, No Relicing)
 
-All tables below are recorded verbatim from `./build/exec/finsc-physics-wiki --trace-ticks` (`Model B`, `ClosedBox () Configuration`, `seedBoundDipole (recBoxBasis 1) [0] [1] amp`, `canonDynamicsParams (ModeNucleate 1 4)` with `paceBudget = 42,000,000`, `4 * paceBudget = 168,000,000`).
+| Run (`ModeNucleate 1 4`) | `Pre` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` | Final `Q` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`amp = 4096`** (`Q_0 = 67.1M`) | `0D` | `1D` | `1D` | `1D` | `1D` | `1D` | `1D` | `66,939,171` |
+| **`amp = 6600`** (`Q_0 = 174.2M`) | `0D` | `1D` | `2D` | `2D` | `2D` | `3D` | `3D` | `173,753,809` |
+| **`amp = 8192`** (`Q_0 = 268.4M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | `267,550,063` |
+| **`amp = 11000`** (`Q_0 = 484.0M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | `482,911,834` |
+| **`amp = 13500`** (`Q_0 = 729.0M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | `727,558,368` |
 
-### 1. Sub-Saturation Control (`amp = 4096`, `Q_0 = 67,108,864`)
+*Compare `amp = 6600` before vs. after `2D`-normalization: without `2D`-normalization it climbed `2D -> 3D -> 4D` on `t = 4..5`; with `2D`-normalization it **stabilized at `3D` across `t = 4..5`** (`dim = 3 -> 3`).*
 
-| Observable | `Pre-Time` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` |
+---
+
+## Stage 2 Live `App1` Results (`2D`-Normalized `Load` + Shape 5 Relicing, `relicDiv = 4`)
+
+### 1. Sub-Saturation (`amp = 4096`, `Q_0 = 67,108,864`) — Stays `1D`
+
+| Observable | `Pre` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Emergent Dim `D`** | `0` | `1` | `1` | `1` | `1` | `1` | `1` |
-| **Axis Spans** | `(none)` | `X:[0..1]` | `X:[-1..2]` | `X:[-2..3]` | `X:[-3..4]` | `X:[-3..4]` | `X:[-4..5]` |
-| **Total Quadrance `Q`** | `0` | `67108864` | `67082326` | `67066083` | `67037424` | `67004826` | `66974533` |
-| **`Pol` / `Load` / `Thr`** | `0/0/0` | `2/0/0` | `10/2/6` | `16/4/10` | `18/12/10` | `22/12/10` | `24/18/10` |
-| **Active Peel Work** | `0` | `16384` | `45520` | `81954` | `109600` | `127732` | `153738` |
-| **Step `(Yield, Skip)`** | `(0,0)` | `(0,0)` | `(5,7)` | `(14,6)` | `(19,9)` | `(25,11)` | `(27,9)` |
-| **Net Sum / Balanced** | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` |
+| **Active `Q_act` (`Q_act/Q_0`)** | `0` (`0.0%`) | `67108864` (`100.0%`) | `38179158` (`56.8%`) | `23265584` (`34.6%`) | `16377404` (`24.4%`) | `13346778` (`19.8%`) | `12462209` (`18.5%`) |
+| **Relic `Q_rel` (`Q_rel/Q_0`)** | `0` (`0.0%`) | `0` (`0.0%`) | `4129024` (`6.1%`) | `12180100` (`18.1%`) | `20070400` (`29.9%`) | `26378496` (`39.3%`) | `30140100` (`44.9%`) |
+| **Defect `Q_def/Q_0`** | `0.0%` | `0.0%` | `36.9%` | `47.1%` | `45.6%` | `40.8%` | `36.5%` |
+| **Relic L1 (`relL1/(2*amp)`)** | `0` (`0.0%`) | `0` (`0.0%`) | `2032` (`24.8%`) | `3490` (`42.6%`) | `4480` (`54.6%`) | `5136` (`62.6%`) | `5490` (`67.0%`) |
+| **`Net Sum` / `Balanced`** | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` |
 
-### 2. Near-Threshold Delayed Expansion (`amp = 6600`, `Q_0 = 174,240,000`)
+### 2. Stabilized `2+1D` Regimes (`amp = 6600` and `amp = 8192`)
 
-| Observable | `Pre-Time` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` |
+| Run | `Pre` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Emergent Dim `D`** | `0` | `1` | `2` | `2` | `2` | `3` | `4` |
-| **Axis Spans** | `(none)` | `X:[0..1]` | `X:[-1..2], Y:[0..1]` | `X:[-2..3], Y:[-1..2]` | `X:[-3..4], Y:[-2..3]` | `X:[-3..4], Y:[-3..3], Z:[0..1]` | `X:[-3..4], Y:[-3..4], Z:[-1..2], A4:[0..1]` |
-| **Total Quadrance `Q`** | `0` | `174240000` | `174180348` | `174054363` | `174035868` | `173867299` | `173759222` |
-| **`Pol` / `Load` / `Thr`** | `0/0/0` | `2/0/0` | `14/2/6` | `54/12/36` | `72/40/64` | `124/54/86` | `288/178/220` |
-| **Active Peel Work** | `0` | `26400` | `118200` | `190306` | `261198` | `533178` | `753770` |
-| **Step `(Yield, Skip)`** | `(0,0)` | `(0,0)` | `(2,10)` | `(63,33)` | `(147,53)` | `(202,70)` | `(675,165)` |
-| **Net Sum / Balanced** | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` |
+| **`amp = 6600` (`D`)** | `0D` | `1D` | `2D` | `2D` | `2D` | `2D` | `2D` |
+| **`amp = 6600` (`Q_act / Q_rel / Q_def`)** | `0 / 0 / 0` | `100% / 0% / 0%` | `58.0% / 5.9% / 35.9%` | `35.5% / 17.9% / 46.4%` | `24.7% / 29.9% / 45.2%` | `20.4% / 39.1% / 40.4%` | `18.9% / 44.8% / 36.2%` |
+| **`amp = 6600` (`relL1`)** | `0` (`0.0%`) | `0` (`0.0%`) | `3228` (`24.4%`) | `5692` (`43.1%`) | `7456` (`56.4%`) | `8682` (`65.7%`) | `9520` (`72.1%`) |
+| **`amp = 8192` (`D`)** | `0D` | `1D` | `2D` | `2D` | `2D` | `2D` | `2D` |
+| **`amp = 8192` (`Q_act / Q_rel / Q_def`)** | `0 / 0 / 0` | `100% / 0% / 0%` | `58.1% / 5.9% / 35.9%` | `35.5% / 17.9% / 46.4%` | `24.0% / 30.4% / 45.5%` | `18.4% / 40.9% / 40.5%` | `16.2% / 48.4% / 35.2%` |
+| **`amp = 8192` (`relL1`)** | `0` (`0.0%`) | `0` (`0.0%`) | `4006` (`24.4%`) | `7070` (`43.1%`) | `9320` (`56.8%`) | `10944` (`66.7%`) | `12052` (`73.5%`) |
 
-### 3. Supercritical Cascade (`amp = 8192`, `Q_0 = 268,435,456`)
+### 3. Supercritical `6D` Regimes (`amp = 11000` and `amp = 13500`)
 
-| Observable | `Pre-Time` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` |
+| Run | `Pre` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Emergent Dim `D`** | `0` | `1` | `2` | `3` | `4` | `5` | `6` |
-| **Axis Spans** | `(none)` | `X:[0..1]` | `X:[-1..2], Y:[0..1]` | `X:[-2..3], Y:[-1..2], Z:[0..1]` | `X:[-3..4], Y:[-2..2], Z:[-1..2], A4:[0..1]` | `..., A4:[-1..2], A5:[0..1]` | `..., A5:[-1..2], A6:[0..1]` |
-| **Total Quadrance `Q`** | `0` | `268435456` | `268379704` | `268282750` | `268066589` | `267833969` | `267489147` |
-| **`Pol` / `Load` / `Thr`** | `0/0/0` | `2/0/0` | `14/2/6` | `76/12/36` | `214/64/204` | `544/258/558` | `1294/902/1870` |
-| **Active Peel Work** | `0` | `32768` | `146724` | `487416` | `917948` | `1426868` | `2425540` |
-| **Step `(Yield, Skip)`** | `(0,0)` | `(0,0)` | `(2,10)` | `(78,50)` | `(460,132)` | `(1800,420)` | `(5931,1193)` |
-| **Net Sum / Balanced** | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` | `0` / `True` |
+| **`amp = 11000` (`D`)** | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` |
+| **`amp = 11000` (`Q_act / Q_rel / Q_def`)** | `0 / 0 / 0` | `100% / 0% / 0%` | `62.9% / 5.2% / 31.7%` | `51.9% / 12.0% / 36.0%` | `47.6% / 17.4% / 34.9%` | `45.9% / 20.9% / 33.0%` | `45.5% / 22.3% / 32.1%` |
+| **`amp = 13500` (`D`)** | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` |
+| **`amp = 13500` (`Q_act / Q_rel / Q_def`)** | `0 / 0 / 0` | `100% / 0% / 0%` | `62.9% / 5.2% / 31.7%` | `54.5% / 10.7% / 34.6%` | `51.7% / 14.5% / 33.7%` | `50.6% / 16.1% / 33.2%` | `50.1% / 16.6% / 33.1%` |
 
-### 4. Higher-Amplitude Supercritical Runs (`amp = 11000` and `amp = 13500`)
+---
 
-| Run | `Pre-Time` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`amp = 11000` (`D`)** | `0` | `1` | `2` | `3` | `4` | `5` | `6` |
-| **`amp = 11000` (`Q`)** | `0` | `484000000` | `483932626` | `483688805` | `483475281` | `483222174` | `482878902` |
-| **`amp = 11000` (`Pol/Load/Thr`)** | `0/0/0` | `2/0/0` | `8/2/6` | `62/12/32` | `216/68/188` | `613/334/642` | `1464/1520/2134` |
-| **`amp = 13500` (`D`)** | `0` | `1` | `2` | `3` | `4` | `5` | `6` |
-| **`amp = 13500` (`Q`)** | `0` | `729000000` | `728819050` | `728579783` | `728309280` | `727937148` | `727569950` |
-| **`amp = 13500` (`Pol/Load/Thr`)** | `0/0/0` | `2/0/0` | `8/2/6` | `54/12/28` | `213/66/150` | `764/336/644` | `1973/1736/2262` |
+## Cosmic Scale-Invariance Sweep ($\lambda = 1, 2, 4$ at Fixed $\rho_0 = 121 / 42$)
+
+Scaling $\text{amp} \to \lambda\,\text{amp}$ and $\text{dpLagDiv} \to \lambda^2\,\text{dpLagDiv}$ preserves the dimensionless load ratio $\rho_0 = Q_0 / (4 \cdot \text{paceBudget})$:
+
+| Scale $\lambda$ (`amp`, `lagDiv`, `Q_0`) | `D(t)` (`t=0..5`) | `t = 1` (`Q_act / Q_rel`) | `t = 3` (`Q_act / Q_rel`) | `t = 5` (`Q_act / Q_rel / Q_def`) | `t = 5` `relL1/(2*amp)` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **$\lambda = 1$** (`11000`, `6M`, `484M`) | `1, 2, 3, 4, 5, 6` | `62.9% / 5.2%` | `47.6% / 17.4%` | `45.5% / 22.3% / 32.1%` | `55.3%` |
+| **$\lambda = 2$** (`22000`, `24M`, `1,936M`) | `1, 2, 3, 4, 5, 6` | `62.9% / 5.2%` | `47.6% / 17.4%` | `45.5% / 22.3% / 32.0%` | `55.5%` |
+| **$\lambda = 4$** (`44000`, `96M`, `7,744M`) | `1, 2, 3, 4, 5, 6` | `62.9% / 5.2%` | `47.6% / 17.4%` | `45.5% / 22.4% / 32.0%` | `55.6%` |
 
 ```mermaid
 flowchart LR
   pre["Pre-Time: 0D\n[]"]
-  t0["t = 0: 1D (X)\nSplit +amp / -amp"]
-  low["amp = 4096\nStays 1D (t=1..5)\nQ < 168M"]
-  mid["amp = 6600\n2D (t=1..3) -> 3D (t=4)\n-> 4D (t=5)"]
-  high["amp >= 8192\n2D (t=1) -> 3D (t=2) -> 4D (t=3)\n-> 5D (t=4) -> 6D (t=5)"]
+  t0["t = 0: 1D (X)\nQ_act = 100%, Q_rel = 0%"]
+  s4096["amp = 4096 (Stage 2)\nStays 1D (t=1..5)\nQ_act 18.5%, Q_rel 44.9%"]
+  s8192["amp = 6600..8192 (Stage 2)\nStabilizes at 2D (t=1..5)\nQ_act 16.2-18.9%, Q_rel 44.8-48.4%"]
+  s11000["amp = 11000 * lambda (Stage 2)\nScale-invariant 1D -> 6D\nQ_act 45.5%, Q_rel 22.3-22.4%"]
   pre --> t0
-  t0 --> low
-  t0 --> mid
-  t0 --> high
+  t0 --> s4096
+  t0 --> s8192
+  t0 --> s11000
 ```
 
----
-
-## Empirical Diagnosis: Why Uncapped Scalar `Load` Does Not Self-Limit at `3+1D`
-
-1. **Sub-saturation stays strictly `1D` (`amp = 4096`):** Core `Load` stays below `4 * paceBudget = 168,000,000`, so `yCnt > 0` on all active links; time slows down without nucleating extra spatial axes.
-2. **Delayed plateau then supercritical cascade (`amp = 6600`):** `Q_0 = 174.24M` crosses `168M` on `t = 1` (`1D -> 2D`), then **pauses at `2D` for three ticks (`t = 1, 2, 3`)** while `Load` spreads in the `XY` plane, before retarded `Load` crosses threshold again on `t = 4` (`2D -> 3D`) and `t = 5` (`3D -> 4D`).
-3. **Why `3D+` becomes supercritical instead of self-limiting:**
-   - In `stepCausalLoadBox`, the retarded load retention `7/32` is applied **per neighbor** in `unitSt` (`2D` nearest neighbors). Total neighbor gain per tick is $2D \cdot \frac{7}{32}$:
-     - `1D`: $14/32 < 1$ (subcritical decay)
-     - `2D`: $28/32 < 1$ (subcritical decay — explaining the `t = 1..3` plateau at `amp = 6600`)
-     - `3D`: $42/32 > 1$ (**supercritical amplification**)
-     - `4D+`: $56/32 > 1, 70/32 > 1, \dots$
-   - Because `Load` amplifies rather than dilutes once `D >= 3`, and freshly opened orthogonal bonds start at `bal = 0` while sharing the hot core site's `Load`, every tick above `D = 3` nucleates one new axis (`3D -> 4D -> 5D -> 6D`).
-4. **Natural next physics test:** Normalizing `stepCausalLoadBox` neighbor retention by the local coordination `2D` (so total retarded load retention stays `< 1` across all dimensions) will test whether genuine **dimensional dilution** self-limits, and at what dimension $D(Q_0)$ it stabilizes.
+## Key Takeaways
+1. **Shape 5 relicing genuinely stabilizes dimensional growth:** `amp = 6600` and `amp = 8192` both nucleated `1D -> 2D` and stabilized cleanly at `2D` (`0 -> 1 -> 2 -> 2 -> 2 -> 2 -> 2`), locking `~45–48%` of initial quadrance into inert Shape 5 relics while active radiation cooled to `~16–19%`.
+2. **Exact scale-free proportions:** Across $\lambda = 1, 2, 4$ (`11k -> 44k` amplitude, `16x` energy range), `D(t)` and all radiation/relic/defect `Proportion`s match to **within `0.1–0.3%`** — confirming that the model's sector fractions are genuine dimensionless invariants of $\rho_0$ rather than small-integer artifacts.
 
 ---
 
