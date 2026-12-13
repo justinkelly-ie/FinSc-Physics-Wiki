@@ -49,11 +49,23 @@ flowchart LR
 
 > **Companion High-Density Regime (`amp = 4096`, `ModeFactor 1 4`):** [`FirstFiveTicksSpec.md`](Library/Wiki/FirstFiveTicksSpec.md) also verifies `App1` Model A == Model B parity, `net = 0`, monotone `Q` (`67108864 -> 67082326 -> 67066083 -> 67037424 -> 67004826 -> 66974533`), non-zero causal `Load` (`0 -> 2 -> 4 -> 12 -> 12 -> 18` nodes), Bresenham `Thr` (`0 -> 6 -> 10 -> 10 -> 10 -> 10` nodes), and active `StreamSkip` pacing across `t = 0..5`.
 
+### Uncapped `Load / StreamSkip` Dimensional Expansion (`ModeNucleate 1 4`)
+
+With no `maxDim` ceiling, [`DimensionalExpansion.md`](Library/Wiki/Ticks/DimensionalExpansion.md) records the live `App1` (`ClosedBox () Configuration`) trajectory from `Pre-Time []` (`0D`) across five initial amplitudes:
+
+| Initial Seed (`t = 0` `1D` Dipole) | `Pre-Time` | `t = 0` | `t = 1` | `t = 2` | `t = 3` | `t = 4` | `t = 5` | Behavior |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`amp = 4096`** (`Q_0 = 67.1M`) | `0D` | `1D` | `1D` | `1D` | `1D` | `1D` | `1D` | Sub-saturation; time dilation only |
+| **`amp = 6600`** (`Q_0 = 174.2M`) | `0D` | `1D` | `2D` | `2D` | `2D` | `3D` | `4D` | `2D` plateau (`t=1..3`), then `3D -> 4D` |
+| **`amp = 8192`** (`Q_0 = 268.4M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | Supercritical `1D -> 6D` cascade (`net = 0`) |
+| **`amp = 11000`** (`Q_0 = 484.0M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | Supercritical `1D -> 6D` cascade (`net = 0`) |
+| **`amp = 13500`** (`Q_0 = 729.0M`) | `0D` | `1D` | `2D` | `3D` | `4D` | `5D` | `6D` | Supercritical `1D -> 6D` cascade (`net = 0`) |
+
 ---
 
 ## Pages
 
-- [`FirstFiveTicksSpec.md`](Library/Wiki/FirstFiveTicksSpec.md) — Live linear `App1` trace specification (`Pre-Time` through `t = 5`) with per-tick walkthroughs: [`PreTime`](Library/Wiki/Ticks/PreTime.md), [`Tick0`](Library/Wiki/Ticks/Tick0.md), [`Tick1`](Library/Wiki/Ticks/Tick1.md), [`Tick2`](Library/Wiki/Ticks/Tick2.md), [`Tick3`](Library/Wiki/Ticks/Tick3.md), [`Tick4`](Library/Wiki/Ticks/Tick4.md), [`Tick5`](Library/Wiki/Ticks/Tick5.md).
+- [`FirstFiveTicksSpec.md`](Library/Wiki/FirstFiveTicksSpec.md) — Live linear `App1` trace specification (`Pre-Time` through `t = 5`) with per-tick walkthroughs: [`PreTime`](Library/Wiki/Ticks/PreTime.md), [`Tick0`](Library/Wiki/Ticks/Tick0.md), [`Tick1`](Library/Wiki/Ticks/Tick1.md), [`Tick2`](Library/Wiki/Ticks/Tick2.md), [`Tick3`](Library/Wiki/Ticks/Tick3.md), [`Tick4`](Library/Wiki/Ticks/Tick4.md), [`Tick5`](Library/Wiki/Ticks/Tick5.md), and uncapped nucleation trace [`DimensionalExpansion`](Library/Wiki/Ticks/DimensionalExpansion.md).
 - [`PhysicsSterlingSpec.md`](Library/Wiki/PhysicsSterlingSpec.md) — Zero-ontology audit and `QTT 0` Sterling/cross-layer composition checks (`FinScBox`, `FinScSpace`, `FinScLens`, `FinScPhysics`).
 - [`PhysicsAuditSpec.md`](Library/Wiki/PhysicsAuditSpec.md) — Runtime algebraic verification across `Variational`, `GaugeSpin`, `Conservation`, and cross-layer `Space 2` / `(RecBox BoxInt)` facade parity.
 - [`DihedronGeneralAlgebraSpec.md`](Library/Wiki/DihedronGeneralAlgebraSpec.md) — Literate explanation and `QTT 0 Refl` bridge showing how `Fin 2` Dihedrons, `D (x) D` quaternions, and Dirac spinors specialize general `Ord k` nested-`Box` (`BoxNat`-style keys, `filterNestedBox` $\mathbb{Z}_2$ parity grading) and `RecBox` (`hyperOp`) algebra.

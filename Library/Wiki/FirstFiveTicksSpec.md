@@ -1,7 +1,7 @@
 ---
 title: First Five Ticks of the Universe (App1 Trace Spec)
 ---
-
+	
 # First Five Ticks of the Universe (`App1` Trace Specification)
 
 Executable literate Idris 2 specification tracing a closed linear `App1` (`ClosedBox`, `QTT 1`, `NoThrow`) universe from **Pre-Time (`[]`)** through **Tick 0 (`t = 0`)** to **Tick 5 (`t = 5`)** across both **Model A** (`ClosedBox (AxisBasis (Space 1)) (EvolutionState (Space 1))`) and **Model B** (`ClosedBox () Configuration`), with passive read-only inspection via `observeClosedPure` (`0 same : uOut = uIn`).
@@ -286,7 +286,66 @@ runFirstFiveTicksCheck = do
                   (nestedNodeCount (throttleBox t5) > 0) &&
                   (any (\s => snd (snd (stepDynamicsWith firstFiveBasisA hiParams s)) > 0) [t0, t1, t2, t3, t4])
                 _ => False)
-  pure (linOk && hiOk)
+  nuc4096  <- app1 (runNucleateExpansionModelB 4096 5)
+  nuc6600  <- app1 (runNucleateExpansionModelB 6600 5)
+  nuc8192  <- app1 (runNucleateExpansionModelB 8192 5)
+  nuc11000 <- app1 (runNucleateExpansionModelB 11000 5)
+  let nucOk = nucleateCheckFor 4096 nuc4096 &&
+              nucleateCheckFor 6600 nuc6600 &&
+              nucleateCheckFor 8192 nuc8192 &&
+              nucleateCheckFor 11000 nuc11000 &&
+              (case map (emergentDimOf . rootEvolutionState) nuc4096 of
+                 [0, 1, 1, 1, 1, 1, 1] => True
+                 _                     => False) &&
+              (case map (emergentDimOf . rootEvolutionState) nuc6600 of
+                 (0 :: 1 :: 2 :: _) => True
+                 _                  => False) &&
+              (case map (emergentDimOf . rootEvolutionState) nuc8192 of
+                 [0, 1, 2, 3, 4, 5, 6] => True
+                 _                     => False) &&
+              (case map (emergentDimOf . rootEvolutionState) nuc11000 of
+                 [0, 1, 2, 3, 4, 5, 6] => True
+                 _                     => False)
+  pure (linOk && hiOk && nucOk)
+  where
+    emergentDimOf : EvolutionState Configuration -> Nat
+    emergentDimOf st = boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox st))
+
+    runNucleateExpansionModelB : (amp : BoxInt) -> (steps : Nat) -> App1 {u = Any} e (List Configuration)
+    runNucleateExpansionModelB amp steps = App1.do
+      uPre <- bootHereditary0D
+      obsPre <- observeClosedPure id uPre
+      let MkPureObs uPre' rPre _ = obsPre
+      u0 <- injectHereditaryState (seedBoundDipole firstFiveBasisB [0] [1] amp) uPre'
+      obs0 <- observeClosedPure id u0
+      let MkPureObs u0' r0 _ = obs0
+      driveNuc steps u0' [r0, rPre]
+      where
+        driveNuc : Nat -> (1 u : ClosedBox () Configuration) -> List Configuration -> App1 {u = Any} e (List Configuration)
+        driveNuc Z u acc = App1.do
+          _ <- closeClosed0D u
+          App1.pure (reverse acc)
+        driveNuc (S rem) u acc = App1.do
+          u1 <- stepHereditaryWith 1 (canonDynamicsParams (ModeNucleate 1 4)) u
+          obs <- observeClosedPure id u1
+          let MkPureObs u2 r _ = obs
+          driveNuc rem u2 (r :: acc)
+
+    nucleateCheckFor : BoxInt -> List Configuration -> Bool
+    nucleateCheckFor _ roots =
+      (length roots == the Nat 7) &&
+      all (\rt =>
+             let st = rootEvolutionState rt
+             in (totalMassRecBox rt == 0) &&
+                (stateNetSum st == 0) &&
+                isCanonicalEvolutionState st &&
+                verifyRootBalancedDipoles rt)
+          roots &&
+      (case roots of
+         (rPre :: evol) =>
+           (emergentDimOf (rootEvolutionState rPre) == 0) &&
+           monotoneNonNeg (map (stateQuadrance . rootEvolutionState) evol)
+         _ => False)
 
 extractSites : Box (Box BoxInt (Space 1)) (Space 1) -> List String
 extractSites pol =
@@ -382,6 +441,84 @@ formatHighDensityRows idx (st :: sts) (rt :: rts) =
 formatHighDensityRows _ _ _ = []
 
 export
+runNucleateTraceModelB : (amp : BoxInt) -> (steps : Nat) -> App1 {u = Any} e (List Configuration)
+runNucleateTraceModelB amp steps = App1.do
+  uPre <- bootHereditary0D
+  obsPre <- observeClosedPure id uPre
+  let MkPureObs uPre' rPre _ = obsPre
+  u0 <- injectHereditaryState (seedBoundDipole firstFiveBasisB [0] [1] amp) uPre'
+  obs0 <- observeClosedPure id u0
+  let MkPureObs u0' r0 _ = obs0
+  go steps u0' [r0, rPre]
+  where
+    go : Nat -> (1 u : ClosedBox () Configuration) -> List Configuration -> App1 {u = Any} e (List Configuration)
+    go Z u acc = App1.do
+      _ <- closeClosed0D u
+      App1.pure (reverse acc)
+    go (S rem) u acc = App1.do
+      u1 <- stepHereditaryWith 1 (canonDynamicsParams (ModeNucleate 1 4)) u
+      obs <- observeClosedPure id u1
+      let MkPureObs u2 r _ = obs
+      go rem u2 (r :: acc)
+
+axisLabel1Based : Nat -> String
+axisLabel1Based 1 = "X"
+axisLabel1Based 2 = "Y"
+axisLabel1Based 3 = "Z"
+axisLabel1Based n = "A" ++ show n
+
+joinWithComma : List String -> String
+joinWithComma []        = "(none)"
+joinWithComma (x :: xs) = foldl (\acc, s => acc ++ "," ++ s) x xs
+
+formatAxisSpans : EvolutionState Configuration -> String
+formatAxisSpans st =
+  let pol   = polarityBox st
+      axes  = activeAxisAtomsOf (recBoxBasis 0) pol
+      spans = reverse $ foldBox
+                (\axKey, _, acc =>
+                   let lbl = maybe "?" axisLabel1Based (axisAtomIndex axKey)
+                       vals : List BoxInt
+                       vals = foldNestedBox
+                                (\a, b, _, vs =>
+                                   if a == b then lookupRecBox axKey a :: vs else vs)
+                                []
+                                pol
+                   in case vals of
+                        []        => acc
+                        (v :: vs) =>
+                          let mn = foldl (\m, x => if x < m then x else m) v vs
+                              mx = foldl (\m, x => if x > m then x else m) v vs
+                          in (lbl ++ ":[" ++ show mn ++ ".." ++ show mx ++ "]") :: acc)
+                []
+                axes
+  in joinWithComma spans
+
+formatNucleateRows : Nat -> Maybe (EvolutionState Configuration) -> List Configuration -> List String
+formatNucleateRows _ _ [] = []
+formatNucleateRows idx mPrev (rt :: rts) =
+  let lbl   = if idx == 0 then "Pre" else "t=" ++ show (minus idx 1)
+      st    = rootEvolutionState rt
+      dims  = boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox st))
+      (y, s) = the (Nat, Nat)
+                 (case mPrev of
+                    Nothing   => (0, 0)
+                    Just prev => snd (stepDynamicsWith firstFiveBasisB (canonDynamicsParams (ModeNucleate 1 4)) prev))
+      mNextPrev = if idx == 0 then Nothing else Just st
+      line = "  " ++ lbl ++
+             " | dim=" ++ show dims ++
+             " | spans=" ++ formatAxisSpans st ++
+             " | Q=" ++ show (stateQuadrance st) ++
+             " | pol=" ++ show (nestedNodeCount (polarityBox st)) ++
+             " | load=" ++ show (nestedNodeCount (loadBox st)) ++
+             " | thr=" ++ show (nestedNodeCount (throttleBox st)) ++
+             " | peel=" ++ show (rootActivePeelWork rt) ++
+             " | step=(" ++ show y ++ "," ++ show s ++ ")" ++
+             " | net=" ++ show (totalMassRecBox rt) ++
+             " | bal=" ++ show (verifyRootBalancedDipoles rt)
+  in line :: formatNucleateRows (S idx) mNextPrev rts
+
+export
 formatFirstFiveTicksReport : App e (List String)
 formatFirstFiveTicksReport = do
   statesA <- app1 (runFirstFiveTicksModelA 10 firstFiveParams)
@@ -389,6 +526,11 @@ formatFirstFiveTicksReport = do
   let hiParams = canonDynamicsParams (ModeFactor 1 4)
   hiA <- app1 (runFirstFiveTicksModelA 4096 hiParams)
   hiB <- app1 (runFirstFiveTicksModelB 4096 hiParams)
+  n4096  <- app1 (runNucleateTraceModelB 4096 5)
+  n6600  <- app1 (runNucleateTraceModelB 6600 5)
+  n8192  <- app1 (runNucleateTraceModelB 8192 5)
+  n11000 <- app1 (runNucleateTraceModelB 11000 5)
+  n13500 <- app1 (runNucleateTraceModelB 13500 5)
   pure $
     [ "================================================================"
     , "  LIVE APP1 FIRST FIVE TICKS TRACE (amp=10, ModeLinear, m0=7)"
@@ -399,5 +541,30 @@ formatFirstFiveTicksReport = do
     , "  COMPANION HIGH-DENSITY TRACE (amp=4096, ModeFactor 1 4)"
     , "================================================================"
     ] ++
-    formatHighDensityRows 0 hiA hiB
+    formatHighDensityRows 0 hiA hiB ++
+    [ "================================================================"
+    , "  UNCAPPED NUCLEATION TRACE (amp=4096, ModeNucleate 1 4)"
+    , "================================================================"
+    ] ++
+    formatNucleateRows 0 Nothing n4096 ++
+    [ "================================================================"
+    , "  UNCAPPED NUCLEATION TRACE (amp=6600, ModeNucleate 1 4)"
+    , "================================================================"
+    ] ++
+    formatNucleateRows 0 Nothing n6600 ++
+    [ "================================================================"
+    , "  UNCAPPED NUCLEATION TRACE (amp=8192, ModeNucleate 1 4)"
+    , "================================================================"
+    ] ++
+    formatNucleateRows 0 Nothing n8192 ++
+    [ "================================================================"
+    , "  UNCAPPED NUCLEATION TRACE (amp=11000, ModeNucleate 1 4)"
+    , "================================================================"
+    ] ++
+    formatNucleateRows 0 Nothing n11000 ++
+    [ "================================================================"
+    , "  UNCAPPED NUCLEATION TRACE (amp=13500, ModeNucleate 1 4)"
+    , "================================================================"
+    ] ++
+    formatNucleateRows 0 Nothing n13500
 ```
