@@ -1,0 +1,403 @@
+---
+title: First Five Ticks of the Universe (App1 Trace Spec)
+---
+
+# First Five Ticks of the Universe (`App1` Trace Specification)
+
+Executable literate Idris 2 specification tracing a closed linear `App1` (`ClosedBox`, `QTT 1`, `NoThrow`) universe from **Pre-Time (`[]`)** through **Tick 0 (`t = 0`)** to **Tick 5 (`t = 5`)** across both **Model A** (`ClosedBox (AxisBasis (Space 1)) (EvolutionState (Space 1))`) and **Model B** (`ClosedBox () Configuration`), with passive read-only inspection via `observeClosedPure` (`0 same : uOut = uIn`).
+
+```idris
+module Wiki.FirstFiveTicksSpec
+
+import Control.App
+import Data.List
+import FinScPhysics
+
+%default total
+```
+
+---
+
+## 1. Canonical Basis, Vacuum Split Seed & Compile-Time `QTT 0` Proof
+
+```idris
+public export
+firstFiveBasisA : AxisBasis (Space 1)
+firstFiveBasisA = spaceBasis {n = 1}
+
+public export
+firstFiveBasisB : AxisBasis Configuration
+firstFiveBasisB = recBoxBasis 1
+
+public export
+firstFiveSeedA : EvolutionState (Space 1)
+firstFiveSeedA = seedBoundDipole firstFiveBasisA [0] [1] 10
+
+public export
+firstFiveSeedB : EvolutionState Configuration
+firstFiveSeedB = seedBoundDipole firstFiveBasisB [0] [1] 10
+
+public export
+firstFiveParams : DynamicsParams
+firstFiveParams = canonDynamicsParams ModeLinear
+
+public export
+0 prfPreTimeAndTick0 :
+  (let rPre = the Configuration emptyRecBox
+       r0   = packEvolutionStateToRoot emptyRecBox (seedBoundDipole (recBoxBasis 1) [0] [1] 10)
+       s0   = seedBoundDipole (spaceBasis {n = 1}) [0] [1] 10
+   in (renderRecBox rPre == "[]") &&
+      (totalMassRecBox rPre == 0) &&
+      (stateQuadrance s0 == 400) &&
+      (stateNetSum s0 == 0) &&
+      (totalMassRecBox r0 == 0) &&
+      (verifyRootBalancedDipoles r0)) = True
+prfPreTimeAndTick0 = Refl
+```
+
+---
+
+## 2. Linear `App1` Drivers (Model A & Model B)
+
+Both drivers enforce strict `QTT 1` consumption of the closed universe handle (`ClosedBox`), passively inspect each tick via `observeClosedPure id`, and consume the handle once via `closeClosed0D` after `t = 5`.
+
+```idris
+driveA :
+  Nat ->
+  DynamicsParams ->
+  (1 u : ClosedBox (AxisBasis (Space 1)) (EvolutionState (Space 1))) ->
+  List (EvolutionState (Space 1)) ->
+  App1 {u = Any} e (List (EvolutionState (Space 1)))
+driveA Z _ u acc = App1.do
+  _ <- closeClosed0D u
+  App1.pure (reverse acc)
+driveA (S rem) params u acc = App1.do
+  u1 <- stepFlatStepsWith 1 params u
+  obs <- observeClosedPure id u1
+  let MkPureObs u2 st _ = obs
+  driveA rem params u2 (st :: acc)
+
+export
+runFirstFiveTicksModelA :
+  (amp : BoxInt) ->
+  DynamicsParams ->
+  App1 {u = Any} e (List (EvolutionState (Space 1)))
+runFirstFiveTicksModelA amp params = App1.do
+  uPre <- bootFlatWith firstFiveBasisA
+  obsPre <- observeClosedPure id uPre
+  let MkPureObs uPre' sPre _ = obsPre
+  u0 <- splitFlatFromVacuum [0] [1] amp uPre'
+  obs0 <- observeClosedPure id u0
+  let MkPureObs u0' s0 _ = obs0
+  driveA 5 params u0' [s0, sPre]
+
+driveB :
+  Nat ->
+  DynamicsParams ->
+  (1 u : ClosedBox () Configuration) ->
+  List Configuration ->
+  App1 {u = Any} e (List Configuration)
+driveB Z _ u acc = App1.do
+  _ <- closeClosed0D u
+  App1.pure (reverse acc)
+driveB (S rem) params u acc = App1.do
+  u1 <- stepHereditaryWith 1 params u
+  obs <- observeClosedPure id u1
+  let MkPureObs u2 r _ = obs
+  driveB rem params u2 (r :: acc)
+
+export
+runFirstFiveTicksModelB :
+  (amp : BoxInt) ->
+  DynamicsParams ->
+  App1 {u = Any} e (List Configuration)
+runFirstFiveTicksModelB amp params = App1.do
+  uPre <- bootHereditary0D
+  obsPre <- observeClosedPure id uPre
+  let MkPureObs uPre' rPre _ = obsPre
+  u0 <- injectHereditaryState (seedBoundDipole firstFiveBasisB [0] [1] amp) uPre'
+  obs0 <- observeClosedPure id u0
+  let MkPureObs u0' r0 _ = obs0
+  driveB 5 params u0' [r0, rPre]
+```
+
+---
+
+## 3. Exact Per-Link Checkerboard Action Tracer (`ModeLinear`)
+
+Mirrors `stepDynamicsCore` (`collectAxisLinks`, `partitionBox isOddFn`, sweeping `evenLinks` first then `oddLinks` second in ascending `Ord (Space 1)` order via `foldBox` using `pythGeneratorTriple 7`). The verification suite asserts `tracedNext == actualNext` at every tick `t = 1..5`.
+
+```idris
+stepDir1D : Space 1
+stepDir1D = [1]
+
+isOdd1D : Space 1 -> Bool
+isOdd1D pos = isOddSigned (indexSpace FZ pos)
+
+collectLinks1D : Box (Box BoxInt (Space 1)) (Space 1) -> Box BoxInt (Space 1)
+collectLinks1D pol =
+  supportBox $
+    foldMapNestedBox
+      (\a, b, _ =>
+         if a == b
+           then singletonBox a (MkBoxInt 1) <+> singletonBox (coordSub a stepDir1D) (MkBoxInt 1)
+           else if b == combine a stepDir1D
+                  then singletonBox a (MkBoxInt 1)
+                  else if a == combine b stepDir1D
+                         then singletonBox b (MkBoxInt 1)
+                         else BoxLeaf)
+      pol
+
+applyTriple1D :
+  QuadraticTriple ->
+  (posA, posB : Space 1) ->
+  (pA, pB, uOld : BoxInt) ->
+  Box (Box BoxInt (Space 1)) (Space 1) ->
+  Box (Box BoxInt (Space 1)) (Space 1)
+applyTriple1D qt posA posB pA pB uOld pol =
+  let res = exchangeQuadraticTriple qt pA pB uOld
+      w1  = if res.valA /= pA then setNestedBox posA posA res.valA pol else pol
+      w2  = if res.valB /= pB then setNestedBox posB posB res.valB w1  else w1
+  in if res.valU /= uOld then setMirroredEdge negWeight posA posB res.valU w2 else w2
+
+linkQuad : BoxInt -> BoxInt -> BoxInt -> BoxInt
+linkQuad pA pB u = 2 * (pA * pA + pB * pB) + u * u
+
+sweepLinks1D :
+  QuadraticTriple ->
+  Box BoxInt (Space 1) ->
+  (Box (Box BoxInt (Space 1)) (Space 1), List String) ->
+  (Box (Box BoxInt (Space 1)) (Space 1), List String)
+sweepLinks1D qt linksBox initAcc =
+  let (polF, revLines) =
+        foldBox
+          (\posA, _, (pol, lines) =>
+             let posB = combine posA stepDir1D
+                 pA   = lookupNestedBox posA posA pol
+                 pB   = lookupNestedBox posB posB pol
+                 uOld = lookupNestedBox posA posB pol
+             in if pA == pB && boxIsZero uOld
+                  then (pol, lines)
+                  else let res  = exchangeQuadraticTriple qt pA pB uOld
+                           pol1 = applyTriple1D qt posA posB pA pB uOld pol
+                           q0   = linkQuad pA pB uOld
+                           q1   = linkQuad res.valA res.valB res.valU
+                           line = show posA ++ " -> " ++ show posB ++
+                                  " | (" ++ show pA ++ ", " ++ show pB ++ ", " ++ show uOld ++ ") -> (" ++
+                                  show res.valA ++ ", " ++ show res.valB ++ ", " ++ show res.valU ++ ")" ++
+                                  " | sum=" ++ show (pA + pB) ++
+                                  " | q: " ++ show q0 ++ " -> " ++ show q1
+                       in (pol1, line :: lines))
+          initAcc
+          linksBox
+  in (polF, reverse revLines)
+
+export
+traceTick1DLinear : EvolutionState (Space 1) -> (List String, List String, EvolutionState (Space 1))
+traceTick1DLinear st =
+  if isZero st
+    then ([], [], st)
+    else
+      let pol0                  = polarityBox st
+          qt                    = pythGeneratorTriple 7
+          links                 = collectLinks1D pol0
+          (oddLinks, evenLinks) = partitionBox isOdd1D links
+          (polE, evenLines)     = sweepLinks1D qt evenLinks (pol0, [])
+          (polO, oddLines)      = sweepLinks1D qt oddLinks (polE, [])
+      in (evenLines, oddLines, mkEvolutionState polO (loadBox st) (throttleBox st))
+```
+
+---
+
+## 4. Verification & Live Trace Formatting
+
+```idris
+allPairsOk :
+  List (EvolutionState (Space 1)) ->
+  List Configuration ->
+  List BoxInt ->
+  Bool
+allPairsOk [] [] [] = True
+allPairsOk (st :: sts) (rt :: rts) (qExp :: qs) =
+  (packFlatStateToRoot firstFiveBasisA st == rt) &&
+  isCanonicalEvolutionState st &&
+  verifyRootBalancedDipoles rt &&
+  (stateQuadrance st == qExp) &&
+  (stateNetSum st == 0) &&
+  (totalMassRecBox rt == 0) &&
+  (parseRecBox (renderRecBox rt) == Just rt) &&
+  allPairsOk sts rts qs
+allPairsOk _ _ _ = False
+
+traceMatchesSteps : List (EvolutionState (Space 1)) -> Bool
+traceMatchesSteps (s0 :: s1 :: s2 :: s3 :: s4 :: s5 :: []) =
+  let (_, _, t1) = traceTick1DLinear s0
+      (_, _, t2) = traceTick1DLinear s1
+      (_, _, t3) = traceTick1DLinear s2
+      (_, _, t4) = traceTick1DLinear s3
+      (_, _, t5) = traceTick1DLinear s4
+  in t1 == s1 && t2 == s2 && t3 == s3 && t4 == s4 && t5 == s5
+traceMatchesSteps _ = False
+
+monotoneNonNeg : List BoxInt -> Bool
+monotoneNonNeg [] = True
+monotoneNonNeg (q :: qs) = q >= 0 && go q qs
+  where
+    go : BoxInt -> List BoxInt -> Bool
+    go _ [] = True
+    go prev (x :: xs) = x >= 0 && x <= prev && go x xs
+
+allHighParity : List (EvolutionState (Space 1)) -> List Configuration -> Bool
+allHighParity [] [] = True
+allHighParity (st :: sts) (rt :: rts) =
+  (packFlatStateToRoot firstFiveBasisA st == rt) &&
+  (stateNetSum st == 0) &&
+  (totalMassRecBox rt == 0) &&
+  allHighParity sts rts
+allHighParity _ _ = False
+
+countStepPacing :
+  DynamicsParams ->
+  List (EvolutionState (Space 1)) ->
+  (Nat, Nat)
+countStepPacing _ [] = (0, 0)
+countStepPacing params (st :: _) = snd (stepDynamicsWith firstFiveBasisA params st)
+
+export
+runFirstFiveTicksCheck : App e Bool
+runFirstFiveTicksCheck = do
+  statesA <- app1 (runFirstFiveTicksModelA 10 firstFiveParams)
+  rootsB  <- app1 (runFirstFiveTicksModelB 10 firstFiveParams)
+  let expQuads : List BoxInt
+      expQuads = [0, 400, 304, 234, 206, 199, 189]
+      linOk = allPairsOk statesA rootsB expQuads &&
+              (case statesA of
+                 (_ :: evol) => traceMatchesSteps evol
+                 _           => False)
+      hiParams = canonDynamicsParams (ModeFactor 1 4)
+  hiA <- app1 (runFirstFiveTicksModelA 4096 hiParams)
+  hiB <- app1 (runFirstFiveTicksModelB 4096 hiParams)
+  let hiOk = (length hiA == the Nat 7) &&
+             allHighParity hiA hiB &&
+             (case hiA of
+                (_ :: t0 :: t1 :: t2 :: t3 :: t4 :: t5 :: []) =>
+                  monotoneNonNeg (map stateQuadrance [t0, t1, t2, t3, t4, t5]) &&
+                  (nestedNodeCount (loadBox t5) > 0) &&
+                  (nestedNodeCount (throttleBox t5) > 0) &&
+                  (any (\s => snd (snd (stepDynamicsWith firstFiveBasisA hiParams s)) > 0) [t0, t1, t2, t3, t4])
+                _ => False)
+  pure (linOk && hiOk)
+
+extractSites : Box (Box BoxInt (Space 1)) (Space 1) -> List String
+extractSites pol =
+  reverse $ foldNestedBox
+    (\a, b, w, acc => if a == b then ("  Site " ++ show a ++ ": " ++ show w) :: acc else acc)
+    []
+    pol
+
+extractEdges : Box (Box BoxInt (Space 1)) (Space 1) -> List String
+extractEdges pol =
+  reverse $ foldNestedBox
+    (\a, b, w, acc =>
+       if a < b
+         then ("  Edge " ++ show a ++ " -> " ++ show b ++ ": " ++ show w ++
+               " (mirror " ++ show b ++ " -> " ++ show a ++ ": " ++ show (negWeight w) ++ ")") :: acc
+         else acc)
+    []
+    pol
+
+formatSnapshot :
+  String ->
+  Maybe (EvolutionState (Space 1)) ->
+  EvolutionState (Space 1) ->
+  Configuration ->
+  (Nat, Nat) ->
+  List String
+formatSnapshot label mPrev st root (yCnt, sCnt) =
+  let pol       = polarityBox st
+      parityOk  = packFlatStateToRoot firstFiveBasisA st == root
+      rtOk      = parseRecBox (renderRecBox root) == Just root
+      sites     = extractSites pol
+      edges     = extractEdges pol
+      actLines  = case mPrev of
+                    Nothing => []
+                    Just prev =>
+                      let (evens, odds, _) = traceTick1DLinear prev
+                      in ["  Even Pass:"] ++ map ("    " ++) evens ++
+                         ["  Odd Pass:"]  ++ map ("    " ++) odds
+  in [ "----------------------------------------------------------------"
+     , label
+     , "  Q=" ++ show (stateQuadrance st) ++
+       " netSum=" ++ show (stateNetSum st) ++
+       " polNodes=" ++ show (nestedNodeCount pol) ++
+       " loadNodes=" ++ show (nestedNodeCount (loadBox st)) ++
+       " thrNodes=" ++ show (nestedNodeCount (throttleBox st)) ++
+       " peelWork=" ++ show (rootActivePeelWork root) ++
+       " yields=" ++ show yCnt ++
+       " skips=" ++ show sCnt
+     , "  canonical=" ++ show (isCanonicalEvolutionState st) ++
+       " balancedDipoles=" ++ show (verifyRootBalancedDipoles root) ++
+       " parityA==B=" ++ show parityOk ++
+       " parseRoundTrip=" ++ show rtOk
+     ] ++
+     actLines ++
+     ["  Sites:"] ++ (if isNil sites then ["    (none)"] else sites) ++
+     ["  Edges:"] ++ (if isNil edges then ["    (none)"] else edges) ++
+     ["  renderRecBox: " ++ renderRecBox root]
+
+zipTrace :
+  Nat ->
+  Maybe (EvolutionState (Space 1)) ->
+  List (EvolutionState (Space 1)) ->
+  List Configuration ->
+  List String
+zipTrace _ _ [] [] = []
+zipTrace idx mPrev (st :: sts) (rt :: rts) =
+  let lbl = if idx == 0 then "PRE-TIME (vacuum [])" else "TICK " ++ show (minus idx 1)
+      pacing = case mPrev of
+                 Nothing   => the (Nat, Nat) (0, 0)
+                 Just prev => snd (stepDynamicsWith firstFiveBasisA firstFiveParams prev)
+      mNextPrev = if idx == 0 then Nothing else Just st
+  in formatSnapshot lbl mPrev st rt pacing ++ zipTrace (S idx) mNextPrev sts rts
+zipTrace _ _ _ _ = ["ERROR: mismatched trace lengths"]
+
+formatHighDensityRows :
+  Nat ->
+  List (EvolutionState (Space 1)) ->
+  List Configuration ->
+  List String
+formatHighDensityRows _ [] [] = []
+formatHighDensityRows idx (st :: sts) (rt :: rts) =
+  let lbl = if idx == 0 then "Pre" else "t=" ++ show (minus idx 1)
+      (y, s) = the (Nat, Nat) (if idx <= 1 then (0, 0) else snd (stepDynamicsWith firstFiveBasisA (canonDynamicsParams (ModeFactor 1 4)) st))
+      line = "  " ++ lbl ++
+             " | Q=" ++ show (stateQuadrance st) ++
+             " | pol=" ++ show (nestedNodeCount (polarityBox st)) ++
+             " | load=" ++ show (nestedNodeCount (loadBox st)) ++
+             " | thr=" ++ show (nestedNodeCount (throttleBox st)) ++
+             " | net=" ++ show (stateNetSum st) ++
+             " | A==B=" ++ show (packFlatStateToRoot firstFiveBasisA st == rt) ++
+             " | nextStep=(" ++ show y ++ "," ++ show s ++ ")"
+  in line :: formatHighDensityRows (S idx) sts rts
+formatHighDensityRows _ _ _ = []
+
+export
+formatFirstFiveTicksReport : App e (List String)
+formatFirstFiveTicksReport = do
+  statesA <- app1 (runFirstFiveTicksModelA 10 firstFiveParams)
+  rootsB  <- app1 (runFirstFiveTicksModelB 10 firstFiveParams)
+  let hiParams = canonDynamicsParams (ModeFactor 1 4)
+  hiA <- app1 (runFirstFiveTicksModelA 4096 hiParams)
+  hiB <- app1 (runFirstFiveTicksModelB 4096 hiParams)
+  pure $
+    [ "================================================================"
+    , "  LIVE APP1 FIRST FIVE TICKS TRACE (amp=10, ModeLinear, m0=7)"
+    , "================================================================"
+    ] ++
+    zipTrace 0 Nothing statesA rootsB ++
+    [ "================================================================"
+    , "  COMPANION HIGH-DENSITY TRACE (amp=4096, ModeFactor 1 4)"
+    , "================================================================"
+    ] ++
+    formatHighDensityRows 0 hiA hiB
+```
