@@ -34,7 +34,8 @@ public export
        gSh   = gibbsLevelShare spec (MkProportion 1 3) 1
        coh   = ensembleCoherenceShare [fromSeqBox {n = 2} [3, 4], fromSeqBox {n = 2} [5, 12]]
    in isValidProportion pOk &&
-      isValidDynamicsParams (canonDynamicsParams ModeLinear) &&
+      (gohSubTicks == 4) &&
+      (FinScSpaceTime.Geometry.Affine.nextCommutatorAxis True (FinScSpaceTime.Geometry.Affine.baseAxesN 3) == Nothing) &&
       isValidHorizonSpec hSpec &&
       isValidStepTel tel &&
       isJust (toSubsetBy isValidHorizonSpec hSpec) &&

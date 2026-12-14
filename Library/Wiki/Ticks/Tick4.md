@@ -1,103 +1,24 @@
----
-title: Tick 4 (t = 4) — Central Flux Peak (+13)
----
+# Tick 4 (`t = 4`): `3+1D` Closure & Exothermic Shape 5 Matter Condensation
 
-# Tick 4 (`t = 4`) — Central Flux Peak (`+13`)
+With `{X, Y, Z}` active, `nextCommutatorAxis` returns `Nothing` (`0 prfCommutatorClosesAtThree = Refl` — every pairwise commutator lands inside `{±X, ±Y, ±Z}`). No 4th macroscopic spatial axis can open; instead, `condenseClosedBondShape5` condenses skipped interior polarity and edge flux via binary `tdiv2Box` (`dQ_rel <= dQ_act`) into **Shape 5 (`mkLocalizedKey`) bound matter relics** inside the same zero-sum `Configuration` root.
 
-[Universe Evolution Chart (README)](../../../README.md) | [Executable App1 Spec](../FirstFiveTicksSpec.md) | [Prev: Tick 3 (`t = 3`)](Tick3.md) | [Next: Tick 5 (`t = 5`)](Tick5.md)
+- **Initial State:** [`Tick 3`](Tick3.md) (`3D`, `Q_act = 221`, `Q_rel = 0`)
+- **Dimension:** `3D` (closed `3+1D`)
+- **Active Quadrance `Q_act`:** `86` (`21.5%`)
+- **Matter Quadrance `Q_rel`:** `76` (`19.0%`)
+- **Channel Nodes `(pol, load, thr)`:** `(40, 122, 90)`
+- **Net Sum / Balanced:** `0` / `True`
 
----
-
-## Initial State
-
-Entering Tick 4 from [Tick 3 (`t = 3`)](Tick3.md):
-
-| Site (`Space 1`) | Polarity Weight | Directed Edge | Weight `u` (Mirror `-u`) |
-| --- | --- | --- | --- |
-| `[-2]` | `+1` | `[-1] -> [0]` | `-3` (`+3`) |
-| `[-1]` | `+1` | `[0] -> [1]` | `+12` (`-12`) |
-| `[0]` | `+3` | `[1] -> [2]` | `-3` (`+3`) |
-| `[1]` | `-3` | | |
-| `[2]` | `-1` | | |
-| `[3]` | `-1` | | |
-
-- **Active `Pol` Entries:** `12` | **Active Peel Work:** `308` | **Total Quadrance `Q`:** `206` | **Global Net Sum:** `0`
-
-**Canonical `RecBox BoxInt` (`renderRecBox`):**
-
-```text
-{{{{{[]:[1]}:[2]}:[1]}:[-1], {{{[]:[1]}:[1]}:[1]}:[1]}:[-3], {{{{[]:[1]}:[1]}:[1]}:[-1], {[]:[1]}:[1]}:[12], {{[]:[1]}:[-2]}:[1], {{[]:[1]}:[-1]}:[1], {{[]:[1]}:[-1], {{{[]:[1]}:[-1]}:[1]}:[1]}:[-3], []:[3], {{[]:[1]}:[1], {{{[]:[1]}:[-1]}:[1]}:[-1]}:[3], {{[]:[1]}:[1]}:[-3], {{[]:[1]}:[2]}:[-1], {{[]:[1]}:[3]}:[-1], {{{{[]:[1]}:[1]}:[1]}:[1], {[]:[1]}:[-1]}:[-12], {{{{[]:[1]}:[2]}:[1]}:[1], {{{[]:[1]}:[1]}:[1]}:[-1]}:[3]}
-```
-
----
-
-## Actions on This Tick
-
-1. **Blind Linear Evolution Sweep (`App1`):**
-   - **Model A:** `stepFlatStepsWith 1 (canonDynamicsParams ModeLinear)`
-   - **Model B:** `stepHereditaryWith 1 (canonDynamicsParams ModeLinear)`
-   - **Parameters:** `ModeLinear`, `m_0 = 7` -> `QuadraticTriple(48, 14, 50)`.
-2. **Checkerboard Pass 1 (`evenLinks`, ascending `posA`):**
-
-| Link (`posA -> posB`) | Input `(pA, pB, u)` | Output `(pA', pB', u')` | Conserved `pA + pB` | Link Quadrance `q0 -> q1` |
-| --- | --- | --- | --- | --- |
-| `[0] -> [1]` | `(3, -3, 12)` | `(1, -1, 13)` | `0` | `180 -> 173` |
-
-*(Note: `[-2] -> [-1]` with `(1, 1, 0)` and `[2] -> [3]` with `(-1, -1, 0)` satisfy `pA == pB && u == 0` and are skipped by `sweepAxisPass`.)*
-
-3. **Checkerboard Pass 2 (`oddLinks`, ascending `posA`):**
-
-| Link (`posA -> posB`) | Input `(pA, pB, u)` | Output `(pA', pB', u')` | Conserved `pA + pB` | Link Quadrance `q0 -> q1` |
-| --- | --- | --- | --- | --- |
-| `[-3] -> [-2]` | `(0, 1, 0)` | `(0, 1, 0)` | `1` | `2 -> 2` |
-| `[-1] -> [0]` | `(1, 1, -3)` | `(1, 1, -3)` | `2` | `13 -> 13` |
-| `[1] -> [2]` | `(-1, -1, -3)` | `(-1, -1, -3)` | `-2` | `13 -> 13` |
-| `[3] -> [4]` | `(-1, 0, 0)` | `(-1, 0, 0)` | `-1` | `2 -> 2` |
-
-4. **Passive External Observation (`observeClosedPure`):**
-   - Observed via `observeClosedPure id` (`0 same : uOut = uIn`); `StreamYield = 5`, `StreamSkip = 0`.
-
----
+## Actions on Tick 4
+- **Model B:** `stepHereditary 0`
+- **`nextCommutatorAxis == Nothing` -> `condenseClosedBondShape5`:** Peels opposing dipoles and congested edge fluxes via `tdiv2Box` into `8` Shape 5 `mkLocalizedKey` entries (`X: 10`, `Y: 4`, `relL1 = 14`, `Q_rel = 76`).
+- **Gravitational Coupling:** `relicQuadranceBox` feeds condensed matter rest-quadrance `2 * w^2` into `newLoad` (`load` rises from `40` to `122`).
 
 ## Output State
+- **Sites:** `12` active sites across `X:[-1..2]`, `Y:[-1..1]`, `Z:[0..1]`
+- **Edges:** `14` directed edges across `X, Y, Z`
+- **Shape 5 Relics (`8` entries, `Q_rel = 76`):**
+  - `[] [axis=Y]: -1`, `[0,1,0] [axis=Y]: +1`, `[1,0,0] [axis=Y]: +1`, `[1,1,0] [axis=Y]: -1`
+  - `[] [axis=X]: +4`, `[0,0,1] [axis=X]: -1`, `[1,0,0] [axis=X]: -4`, `[1,0,1] [axis=X]: +1`
 
-### Site Polarities (`Pol` Diagonal)
-
-| Site (`Space 1`) | Polarity Weight |
-| --- | --- |
-| `[-2]` | `+1` |
-| `[-1]` | `+1` |
-| `[0]` | `+1` |
-| `[1]` | `-1` |
-| `[2]` | `-1` |
-| `[3]` | `-1` |
-
-### Directed Flux Edges (`Pol` Off-Diagonal)
-
-| Directed Edge | Weight `u` | Antisymmetric Mirror | Weight `-u` |
-| --- | --- | --- | --- |
-| `[-1] -> [0]` | `-3` | `[0] -> [-1]` | `+3` |
-| `[0] -> [1]` | `+13` | `[1] -> [0]` | `-13` |
-| `[1] -> [2]` | `-3` | `[2] -> [1]` | `+3` |
-
-### State Invariants
-
-| Observable / Channel | Value |
-| --- | --- |
-| **Causal Load (`Load`) / Throttle (`Thr`)** | `[]` (`0` nodes) / `[]` (`0` nodes) |
-| **Active `Pol` Entries** | `12` |
-| **Active Peel Work (`rootActivePeelWork`)** | `314` |
-| **Total Quadrance `Q`** | `199` ($\Delta Q = -7$, monotone $199 \le 206$) |
-| **Global Net Sum** | `0` |
-| **Pacing (`StreamYield` / `StreamSkip`)** | `5` / `0` |
-| **Invariants** | `isCanonicalEvolutionState = True`, `verifyRootBalancedDipoles = True`, `Model A == Model B = True`, `parseRecBox` round-trip `True` |
-
-**Canonical `RecBox BoxInt` (`renderRecBox`):**
-
-```text
-{{{{{[]:[1]}:[2]}:[1]}:[-1], {{{[]:[1]}:[1]}:[1]}:[1]}:[-3], {{{{[]:[1]}:[1]}:[1]}:[-1], {[]:[1]}:[1]}:[13], {{[]:[1]}:[-2]}:[1], {{[]:[1]}:[-1]}:[1], {{[]:[1]}:[-1], {{{[]:[1]}:[-1]}:[1]}:[1]}:[-3], []:[1], {{[]:[1]}:[1], {{{[]:[1]}:[-1]}:[1]}:[-1]}:[3], {{[]:[1]}:[1]}:[-1], {{[]:[1]}:[2]}:[-1], {{[]:[1]}:[3]}:[-1], {{{{[]:[1]}:[1]}:[1]}:[1], {[]:[1]}:[-1]}:[-13], {{{{[]:[1]}:[2]}:[1]}:[1], {{{[]:[1]}:[1]}:[1]}:[-1]}:[3]}
-```
-
----
-
-[Prev: Tick 3 (`t = 3`)](Tick3.md) | [Universe Evolution Chart (README)](../../../README.md) | [Next: Tick 5 (`t = 5`)](Tick5.md)
+Previous: [`Tick 3`](Tick3.md) | Next: [`Tick 5`](Tick5.md)

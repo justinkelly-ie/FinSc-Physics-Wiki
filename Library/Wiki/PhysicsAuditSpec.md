@@ -213,7 +213,7 @@ checkCrossLayerFacade =
   let dpA = seedBoundDipole (spaceBasis {n = 2}) [4, 5] [4, 6] 10
       dpB = seedBoundDipole (recBoxBasis 2)     [4, 5] [4, 6] 10
       eaA = MkEndAudit dpA 400 True True True 0
-      (stA1, _) = stepDynamicsWith (spaceBasis {n = 2}) (canonDynamicsParams ModeLinear) dpA
+      (stA1, _) = stepDynamics (spaceBasis {n = 2}) dpA
   in isValidEndAudit eaA &&
      isJust (toSubsetBy isValidEndAudit eaA) &&
      (stateQuadrance dpA == 400) &&
