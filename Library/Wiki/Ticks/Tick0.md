@@ -1,6 +1,6 @@
 # Tick 0 (`t = 0`): First Distinction (`[] = +10 - 10`)
 
-The vacuum splits into a zero-sum dipole `+10` at `[]` (`[0]`) and `-10` at `{{[]:[1]}:[1]}` (`[1]`), nucleating the `X` (`axisAtom 0`) axis.
+The vacuum splits into a zero-sum dipole `+10` at `[]` (`[0]`) and `-10` at `wrapRecBox emergentAxis0` (`[1]`), nucleating the primary operator-axis `X` (`emergentAxis0`).
 
 - **Initial State:** [`Pre-Time`](PreTime.md) (`[]`, `0D`, `Q_act = 0`)
 - **Dimension:** `1D` (`X:[0..1]`)
@@ -10,12 +10,12 @@ The vacuum splits into a zero-sum dipole `+10` at `[]` (`[0]`) and `-10` at `{{[
 - **Net Sum / Balanced:** `0` / `True`
 
 ## Actions on Tick 0
-- `injectHereditaryState (seedBoundDipole (recBoxBasis 1) [0] [1] 10)` superposes `+10` at `[0]` and `-10` at `[1]`.
+- `splitVacuum0D 10` splits `0 = +10 - 10` across `[]` and `wrapRecBox emergentAxis0` with zero coordinate vectors or `minDim`.
 
 ## Output State
 - **Sites:**
   - `[]`: `[10]`
-  - `{{[]:[1]}:[1]}`: `[-10]`
+  - `wrapRecBox emergentAxis0`: `[-10]`
 - **Edges:** `(none)`
 - **Shape 5 Relics:** `(none)`
 

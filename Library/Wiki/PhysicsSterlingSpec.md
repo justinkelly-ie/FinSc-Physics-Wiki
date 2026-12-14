@@ -35,7 +35,7 @@ public export
        coh   = ensembleCoherenceShare [fromSeqBox {n = 2} [3, 4], fromSeqBox {n = 2} [5, 12]]
    in isValidProportion pOk &&
       (gohSubTicks == 4) &&
-      (FinScSpaceTime.Geometry.Affine.nextCommutatorAxis True (FinScSpaceTime.Geometry.Affine.baseAxesN 3) == Nothing) &&
+      isAxisAtom (axisAtom 0) &&
       isValidHorizonSpec hSpec &&
       isValidStepTel tel &&
       isJust (toSubsetBy isValidHorizonSpec hSpec) &&

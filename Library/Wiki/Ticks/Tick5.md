@@ -10,7 +10,7 @@ In closed `3+1D`, condensed Shape 5 matter (`Q_rel = 76`) reaches degeneracy equ
 - **Net Sum / Balanced:** `0` / `True`
 
 ## Actions on Tick 5
-- **Model B:** `stepHereditary 0` (`3+1D` closed, `Q_act: 86 -> 77`, `Q_rel = 76` stable).
+- **Model B:** `stepHereditary0D` (`3+1D` closed, `Q_act: 86 -> 77`, `Q_rel = 76` stable).
 
 ## Output State
 - **Sites:** `12` active sites across `X:[-1..2]`, `Y:[-1..1]`, `Z:[0..1]`

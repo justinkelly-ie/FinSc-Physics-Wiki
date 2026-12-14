@@ -1,6 +1,6 @@
 # Tick 2 (`t = 2`): Two-Key Commutator Nucleates `2D` (`Y` Axis)
 
-Retarded `loadBox` from `t = 1` propagates via simplex `1 / (2D + 1) = 1 / 3` (`1D`), throttling the central `[0] <-> [1]` link where both polarity difference (`pA /= pB`) and antisymmetric flux (`u = +17`) coexist. `nextCommutatorAxis` evaluates the planar commutator `[J, S] = 2R` (`prfCommutatorClosesAtThree`) and unfolds `Y` (`axisAtom 1`).
+Retarded `loadBox` from `t = 1` propagates via simplex `1 / (2D + 1) = 1 / 3` (`1D`), throttling the central `[0] <-> [1]` link where both polarity difference (`pA /= pB`) and antisymmetric flux (`u = +17`) coexist. `nextEmergentAxis` evaluates `coupledFluxGen pairVacKey dLink jLink` (`I_2 (x) J_2`) and unfolds `Y` (`emergentAxis1`).
 
 - **Initial State:** [`Tick 1`](Tick1.md) (`1D`, `Q_act = 389`, `load = 2`)
 - **Dimension:** `2D` (`X:[-1..2]`, `Y:[0..1]`)
@@ -10,7 +10,7 @@ Retarded `loadBox` from `t = 1` propagates via simplex `1 / (2D + 1) = 1 / 3` (`
 - **Net Sum / Balanced:** `0` / `True`
 
 ## Actions on Tick 2
-- **Model B:** `stepHereditary 0`
+- **Model B:** `stepHereditary0D`
 - **Interior `StreamSkip` -> `applyOrthoRedirect`:** Redirects skipped sub-ticks onto `Y` (`[0,0] -> [0,1]` and `[1,0] -> [1,1]`), creating `Y` site polarities and directed fluxes.
 
 ## Output State

@@ -1,6 +1,6 @@
 # Tick 4 (`t = 4`): `3+1D` Closure & Exothermic Shape 5 Matter Condensation
 
-With `{X, Y, Z}` active, `nextCommutatorAxis` returns `Nothing` (`0 prfCommutatorClosesAtThree = Refl` — every pairwise commutator lands inside `{±X, ±Y, ±Z}`). No 4th macroscopic spatial axis can open; instead, `condenseClosedBondShape5` condenses skipped interior polarity and edge flux via binary `tdiv2Box` (`dQ_rel <= dQ_act`) into **Shape 5 (`mkLocalizedKey`) bound matter relics** inside the same zero-sum `Configuration` root.
+With `{X, Y, Z}` active, `nextEmergentAxis` returns `Nothing` and `isAxisAlgebraClosed` holds (`True`, every pairwise commutator lands inside `{±X, ±Y, ±Z}`). No 4th macroscopic spatial axis can open; instead, `condenseClosedBondShape5` condenses skipped interior polarity and edge flux via binary `tdiv2Box` (`dQ_rel <= dQ_act`) into **Shape 5 (`mkLocalizedKey`) bound matter relics** inside the same zero-sum `Configuration` root.
 
 - **Initial State:** [`Tick 3`](Tick3.md) (`3D`, `Q_act = 221`, `Q_rel = 0`)
 - **Dimension:** `3D` (closed `3+1D`)
@@ -10,8 +10,8 @@ With `{X, Y, Z}` active, `nextCommutatorAxis` returns `Nothing` (`0 prfCommutato
 - **Net Sum / Balanced:** `0` / `True`
 
 ## Actions on Tick 4
-- **Model B:** `stepHereditary 0`
-- **`nextCommutatorAxis == Nothing` -> `condenseClosedBondShape5`:** Peels opposing dipoles and congested edge fluxes via `tdiv2Box` into `8` Shape 5 `mkLocalizedKey` entries (`X: 10`, `Y: 4`, `relL1 = 14`, `Q_rel = 76`).
+- **Model B:** `stepHereditary0D`
+- **`isAxisAlgebraClosed` -> `condenseClosedBondShape5`:** Peels opposing dipoles and congested edge fluxes via `tdiv2Box` into `8` Shape 5 `mkLocalizedKey` entries (`X: 10`, `Y: 4`, `relL1 = 14`, `Q_rel = 76`).
 - **Gravitational Coupling:** `relicQuadranceBox` feeds condensed matter rest-quadrance `2 * w^2` into `newLoad` (`load` rises from `40` to `122`).
 
 ## Output State

@@ -216,6 +216,7 @@ checkCrossLayerFacade =
       (stA1, _) = stepDynamics (spaceBasis {n = 2}) dpA
   in isValidEndAudit eaA &&
      isJust (toSubsetBy isValidEndAudit eaA) &&
+     checkEmergentOperatorAxes &&
      (stateQuadrance dpA == 400) &&
      (stateNetSum stA1 == 0) &&
      (totalMassRecBox (packEvolutionStateToRoot emptyRecBox dpB) == 0) &&

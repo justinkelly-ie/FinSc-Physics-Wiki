@@ -1,11 +1,11 @@
 # Parameter-Free `3+1D` Commutator Emergence & Exothermic Shape 5 Condensation (`t = 0..6`)
 
-Under the **One Universal Parameter-Free Dynamics Law** (`stepHereditary 0` in [`HereditaryUniverse.idr`](../../../../FinSc-SpaceTime/src/FinScSpaceTime/Dynamics/HereditaryUniverse.idr), verified in [`FirstFiveTicksSpec.md`](../FirstFiveTicksSpec.md)), there are **no** mode flags, **no** dimension caps (`maxDim`), and **no** hardcoded constants (`7/32`, `6M`, `16`, `relicDiv`):
+Under the **One Universal Parameter-Free Dynamics Law** (`stepHereditary0D` in [`HereditaryUniverse.idr`](../../../../FinSc-SpaceTime/src/FinScSpaceTime/Dynamics/HereditaryUniverse.idr), verified in [`FirstFiveTicksSpec.md`](../FirstFiveTicksSpec.md)), there are **no** mode flags, **no** dimension caps (`maxDim`), and **no** hardcoded constants (`7/32`, `6M`, `16`, `relicDiv`):
 
 1. **Intrinsic `Goh` Sub-Ticks:** `elementaryPolarityCount = 2` (`prfElementaryPolarityTwo = Refl`) yields `gohSubTicks = 2 * 2 = 4` and `gohBaseGenerator = 8` (`(63, 16, 65)`).
 2. **Simplex Retarded Load (`1 / (2D + 1)`):** `stepRetardedLoadBox` propagates `loadBox` at `c = 1` with `minCut = 1`.
 3. **Mutual Interior Bond Pacing:** `mutualBondLoad retLoad posA posB = 2 * min(retA, retB) + retAB` vs `qLink = 2*(pA^2 + pB^2) + u^2` guarantees `c = 1` vacuum-frontier propagation and a flat single-quantum floor (`amp = 1`).
-4. **Two-Key `([], [[]])` Commutator Closure (`2^2 - 1 = 3` Axes):** `nextCommutatorAxis` computes live `composeNested` commutators (`0 prfCommutatorClosesAtThree = Refl`), unfolding `0D -> 1D -> 2D -> 3D` and closing automatically at `3+1D`.
+4. **Self-Describing `P(b_1)` Operator-Axis Closure (`2^2 - 1 = 3` Axes):** `nextEmergentAxis` evaluates `coupledDipoleGen`, `coupledFluxGen`, and `halfCommutatorNested` (`checkEmergentOperatorAxes == True`), unfolding `0D -> 1D -> 2D -> 3D` and closing via `isAxisAlgebraClosed` at `3+1D`.
 5. **Exothermic Shape 5 Matter Condensation:** Once `3+1D` closes, `condenseClosedBondShape5` condenses skipped interior polarity and edge flux via binary `tdiv2Box` (`dQ_rel <= dQ_act`) into Shape 5 (`mkLocalizedKey`) bound matter across `{X, Y, Z}`.
 
 ---

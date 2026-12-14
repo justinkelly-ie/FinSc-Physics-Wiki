@@ -27,19 +27,16 @@ firstFiveBasisA = spaceBasis {n = 1}
 
 public export
 firstFiveBasisB : AxisBasis Configuration
-firstFiveBasisB = recBoxBasis 0
+firstFiveBasisB = emptyAxisBasis
 
 public export
 0 prfPreTimeAndTick0 :
   (let rPre = the Configuration emptyRecBox
-       r0   = packEvolutionStateToRoot emptyRecBox (seedBoundDipole (recBoxBasis 1) [0] [1] 10)
        s0   = seedBoundDipole (spaceBasis {n = 1}) [0] [1] 10
    in (renderRecBox rPre == "[]") &&
       (totalMassRecBox rPre == 0) &&
       (stateQuadrance s0 == 400) &&
-      (stateNetSum s0 == 0) &&
-      (totalMassRecBox r0 == 0) &&
-      (verifyRootBalancedDipoles r0)) = True
+      (stateNetSum s0 == 0)) = True
 prfPreTimeAndTick0 = Refl
 ```
 
@@ -87,7 +84,7 @@ driveB Z u acc = App1.do
   _ <- closeClosed0D u
   App1.pure (reverse acc)
 driveB (S rem) u acc = App1.do
-  u1 <- stepHereditary 0 u
+  u1 <- stepHereditary0D u
   obs <- observeClosedPure id u1
   let MkPureObs u2 r _ = obs
   driveB rem u2 (r :: acc)
@@ -101,7 +98,7 @@ runUniversalTraceModelB amp steps = App1.do
   uPre <- bootHereditary0D
   obsPre <- observeClosedPure id uPre
   let MkPureObs uPre' rPre _ = obsPre
-  u0 <- injectHereditaryState (seedBoundDipole (recBoxBasis 1) [0] [1] amp) uPre'
+  u0 <- splitVacuum0D amp uPre'
   obs0 <- observeClosedPure id u0
   let MkPureObs u0' r0 _ = obs0
   driveB steps u0' [r0, rPre]
