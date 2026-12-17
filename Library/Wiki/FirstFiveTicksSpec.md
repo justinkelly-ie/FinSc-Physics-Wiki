@@ -142,6 +142,13 @@ universalTraceOk amp roots =
           monotoneNonNeg (map (\rt => stateQuadrance (rootEvolutionState rt) + relicSelfQuadrance rt) evol)
         _ => False)
 
+runSelfBoundedEpoch0D : BoxInt -> App1 {u = Any} e Configuration
+runSelfBoundedEpoch0D amp = App1.do
+  u0 <- bootHereditary0D
+  u1 <- splitVacuum0D amp u0
+  u2 <- stepHereditaryEpoch0D u1
+  closeClosed0D u2
+
 export
 runFirstFiveTicksCheck : App e Bool
 runFirstFiveTicksCheck = do
@@ -186,7 +193,12 @@ runFirstFiveTicksCheck = do
                        (abs (pA3 - pA4) <= 10) &&
                        (abs (pR3 - pR4) <= 40)
                   _ => False
-  pure (q1Ok && univOk && axes3Ok)
+  ep100 <- app1 (runSelfBoundedEpoch0D 100)
+  let epOk = (boxNonZeroCount (rootEmergentAxes ep100) == 3) &&
+             (relicSelfQuadrance ep100 > 0) &&
+             (boxNonZeroCount (relicL1ByAxis ep100) == 3) &&
+             (totalMassRecBox ep100 == 0)
+  pure (q1Ok && univOk && axes3Ok && epOk)
 
 axisLabel1Based : Nat -> String
 axisLabel1Based 1 = "X"
