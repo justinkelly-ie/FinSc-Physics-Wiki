@@ -1,6 +1,6 @@
 # Layer 4 Algebraic Law Audit Suite (`FinSc-Physics`)
 
-`FinSc-Physics-Wiki` verifies the distilled Layer 4 physics laws alongside the cross-layer `Space 2` / `(RecBox BoxInt)` integration check, keeping lower-layer (`FinSc-Box`, `FinSc-Space`, `FinSc-Lens`) test ownership cleanly separated in their respective `*-Wiki` suites.
+`FinSc-Physics-Wiki` verifies the distilled Layer 4 physics laws alongside the cross-layer `Space 2` / `(RecBox BoxInt)` integration check, keeping lower-layer (`FinSc-Box`, `FinSc-SpaceTime`, `FinSc-Lens`) test ownership cleanly separated in their respective `*-Wiki` suites.
 
 ```idris
 module Wiki.PhysicsAuditSpec
@@ -22,7 +22,7 @@ Stripping away the names from Physics AuditSpec.md reveals how simple the actual
 - "Symplectic Verlet" (verletOk) = Exact leapfrog stepping. Updating position and rate-of-change in alternating half-steps so rounding errors never accumulate and time reversal is exact.
 In this framework, photons are simply what happens when a step-by-step neighbor-difference ripple (t = 1) gains enough dimensions (t = 2) to form closed round-trip loops whose total value stays invariant under local relabeling. No proper nouns required.
 
-## 1. Variational Mechanics, Symplectic Verlet & Sparse Wave Stencils
+## 1. Variational Mechanics, Symplectic Leapfrog Integrator & Sparse Wave Stencils
 
 
 ```idris
@@ -115,7 +115,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
 
 ---
 
-## 2. Clifford/Dirac Nested-`Box` Algebra, Chiral Double-Cover Action & Lattice Gauge Holonomy
+## 2. Alternating-Spinor Nested-`Box` Algebra, Chiral Double-Cover Action & Lattice Gauge Holonomy
 
 (See [`DihedronGeneralAlgebraSpec.md`](DihedronGeneralAlgebraSpec.md) for why these `Fin 2` `dihedron`, `unitMatJ`, `adjugate`, and `quatUnitI/J/K` blocks arise as concrete two-key specializations of Layers 1–2 general `Ord k` nested-`Box` and `RecBox` `hyperOp` algebra.)
 
@@ -174,7 +174,7 @@ checkGaugeAndSpin =
 
 ---
 
-## 3. Kirchhoff Conservation, Magic Coarse-Graining, Coherence & Gibbs `Proportion`s
+## 3. Flux-Balance Conservation, Magic Coarse-Graining, Coherence & Equilibrium `Proportion`s
 
 ```idris
 public export
