@@ -34,26 +34,13 @@ Every determinant (`detOn` over `{k0, k1}`), projective classification (`classif
 
 ```idris
 public export
-twoKeyPlanarBlock :
-  Ord k =>
-  (k, k) ->
-  (x, t, r, s : BoxInt) ->
-  Box (Box BoxInt k) k
-twoKeyPlanarBlock (k0, k1) x t r s =
-  let idK = diagEmbedNested (setBox k0 (MkBoxInt 1) (singletonBox k1 (MkBoxInt 1)))
-      rdK = diagEmbedNested (setBox k0 (MkBoxInt 1) (singletonBox k1 (MkBoxInt (-1))))
-      grK = setMirroredEdge id k0 k1 (MkBoxInt 1) BoxLeaf
-      jK  = setMirroredEdge negWeight k0 k1 (MkBoxInt (-1)) BoxLeaf
-  in scaleM x idK <+> scaleM t jK <+> scaleM r grK <+> scaleM s rdK
-
-public export
 0 prfTwoKeyChartEquivalence :
   (let k0   = the (RecBox BoxInt) emptyRecBox
        k1   = wrapRecBox k0
        finA = dihedron 3 1 2 (-1)
        finB = dihedron 2 (-1) 1 4
-       hmA  = twoKeyPlanarBlock (k0, k1) 3 1 2 (-1)
-       hmB  = twoKeyPlanarBlock (k0, k1) 2 (-1) 1 4
+       hmA  = planarBlockOn (k0, k1) 3 1 2 (-1)
+       hmB  = planarBlockOn (k0, k1) 2 (-1) 1 4
        finP = composeNested finB finA
        hmP  = composeNested hmB hmA
        grK  = setMirroredEdge id k0 k1 (MkBoxInt 1) BoxLeaf
@@ -80,40 +67,7 @@ The general law over arbitrary `Ord k` is **$\mathbb{Z}_2$ vertex-parity grading
 - **Same-parity sector ($E$):** `filterNestedBox (\r, c => isEven r == isEven c) m`
 - **Opposite-parity sector ($O$):** `filterNestedBox (\r, c => isEven r /= isEven c) m`
 
-In **every** dimension (`Fin 3`, `Space 2`, `(RecBox BoxInt)`, or lattice gauge graphs), $(E, O)$ satisfies all four $\mathbb{Z}_2$ multiplication rules unconditionally: $E \cdot E \subseteq E$, $O \cdot O \subseteq E$, $E \cdot O \subseteq O$, and $O \cdot E \subseteq O$. The $2 \times 2$ specialization (`partitionDiagOffNested`) looks simpler solely because on a **two-key set `{k0, k1}`**, having equal parity (`isEven r == isEven c`) is logically identical to having equal keys (`r == c`)!
-
-```idris
-public export
-0 prfGeneralZ2CollapsesToDiagOffOnTwoKeys :
-  (let k0 = the (RecBox BoxInt) emptyRecBox
-       k1 = wrapRecBox k0
-       k2 = wrapRecBox k1
-       k3 = wrapRecBox k2
-       isEven = \k => (k == k0) || (k == k2)
-       evenF = \r, c => isEven r == isEven c
-       oddF  = \r, c => isEven r /= isEven c
-       -- 4-key operator where (E, O) satisfies all four Z_2 rules while offDiag^2 leaves the diagonal
-       g4A = fromListNestedBox [(k0, k1, MkBoxInt 2), (k1, k2, MkBoxInt (-3)), (k0, k2, MkBoxInt 1), (k3, k1, MkBoxInt 4)]
-       g4B = fromListNestedBox [(k1, k2, MkBoxInt 5), (k2, k0, MkBoxInt (-1)), (k3, k0, MkBoxInt 2)]
-       eA  = filterNestedBox evenF g4A
-       oA  = filterNestedBox oddF  g4A
-       eB  = filterNestedBox evenF g4B
-       oB  = filterNestedBox oddF  g4B
-       z2FourKeys = (filterNestedBox oddF  (composeNested eA eB) == BoxLeaf) &&
-                    (filterNestedBox oddF  (composeNested oA oB) == BoxLeaf) &&
-                    (filterNestedBox evenF (composeNested eA oB) == BoxLeaf) &&
-                    (filterNestedBox evenF (composeNested oA eB) == BoxLeaf) &&
-                    (offDiagNested (composeNested (offDiagNested g4A) (offDiagNested g4B)) /= BoxLeaf)
-       -- On 2 keys (`Fin 2` or `{k0, k1}`), parity grading == partitionDiagOffNested identically
-       d2  = dihedron 2 1 3 (-1)
-       finEven = \r, c => (r == the (Fin 2) FZ) == (c == FZ)
-       finOdd  = \r, c => (r == the (Fin 2) FZ) /= (c == FZ)
-       dPair = partitionDiagOffNested d2
-   in z2FourKeys &&
-      (fst dPair == filterNestedBox finEven d2) &&
-      (snd dPair == filterNestedBox finOdd  d2)) = True
-prfGeneralZ2CollapsesToDiagOffOnTwoKeys = Refl
-```
+In **every** dimension (`Fin 3`, `Space 2`, `(RecBox BoxInt)`, or lattice gauge graphs), $(E, O)$ satisfies all four $\mathbb{Z}_2$ multiplication rules unconditionally: $E \cdot E \subseteq E$, $O \cdot O \subseteq E$, $E \cdot O \subseteq O$, and $O \cdot E \subseteq O$. The $2 \times 2$ specialization (`partitionDiagOffNested`) looks simpler solely because on a **two-key set `{k0, k1}`**, having equal parity (`isEven r == isEven c`) is logically identical to having equal keys (`r == c`)—certified in Layer 2 by `FinScSpaceTime.Geometry.Projective.prfGeneralZ2AndCaretLaw`!
 
 ---
 
@@ -151,45 +105,41 @@ prfHyperOpExponentAndLightConeBridge = Refl
 
 ## 4. Downstream Tensor Spinors (`D (x) D` & Dirac) in Layer 4
 
-Once Layers 1 and 2 establish domain-free nested-`Box` (`composeNested`, `kroneckerNested`, `det`, `traceNested`, `wilsonSignedTraceBoxProp`, `partitionDiagOffNested`, `filterNestedBox`) and `RecBox` (`hyperOp`) algebra, Layer 4 (`FinScPhysics.GaugeSpin`) needs **zero new data types** to construct relativistic spinor and lattice gauge representations over `(Fin 2, Fin 2)`:
-- `unitMatJ`, `dihedron`, and `adjugate` specialize a two-key sub-block (`Fin 2`) with the spinor determinant identity `d * adjugate d == det d * blueMetric` (`prfSpinWignerThomasPrecession`),
-- `quatUnitI/J/K` (`kroneckerNested` products of `blueMetric`, `redMetric`, `greenMetric`, and `unitMatJ`) realize the $\mathbb{D} \otimes \mathbb{D}$ quaternion units (`prfQuaternionTensorAlgebra`), and
-- `diracGamma0/1/2/5` assemble sparse real `4 x 4` Clifford/Dirac generators (`prfCliffordDiracAlgebra`) whose chiral double-cover action `chiralPairBox adjugate` leaves `diracScalarPairing` Lorentz-covariant (`prfChiralSpinorLorentzInvariant`).
+Once Layers 1 and 2 establish domain-free nested-`Box` (`composeNested`, `kroneckerNested`, `det`, `traceNested`, `partitionDiagOffNested`, `filterNestedBox`) and `RecBox` (`hyperOp`) algebra, Layer 4 (`FinScPhysics.GaugeSpin`) needs **zero new data types** to construct coordinate-free planar, quaternion, and grade-flip representations over both `(Fin 2, Fin 2)` and emergent `Configuration` (`P(b_1)`):
+- `planarBlockOn`, `adjugateOn`, `dihedron`, and `adjugate` specialize any two-key sub-block (`d * adjugateOn (k0, k1) d == detOn * I`, `prfBoostOrderPrecession`),
+- `coupledQuatUnits` / `coupledQuatBox` realize quaternion units over any `(pairK, k0, k1)` (`prfQuaternionTensorAlgebra`, `emergentQuatBox`), and
+- `coupledGradeFlipGens` (`gradeFlip0/1/2/5`) assemble sparse `4 x 4` anticommuting generators (`prfGradeFlipAnticommutation`) whose chiral double-cover action `chiralPairBox adjugate` leaves `indefiniteSpinPairing` invariant (`prfChiralSpinorInvariant`).
 
 ```idris
-public export
-0 prfDihedronSpecializesGeneralAlgebra :
-  (FinScSpaceTime.Geometry.Projective.prfGeneralDetAndPlanarClassification = Refl,
-   FinScSpaceTime.Geometry.Projective.prfGeneralZ2AndCaretLaw = Refl,
-   FinScPhysics.GaugeSpin.prfCliffordDiracAlgebra = Refl,
-   FinScPhysics.GaugeSpin.prfQuaternionTensorAlgebra = Refl,
-   FinScPhysics.GaugeSpin.prfSpinWignerThomasPrecession = Refl)
-prfDihedronSpecializesGeneralAlgebra = (Refl, Refl, Refl, Refl, Refl)
-
 public export
 checkDihedronGeneralAlgebra : Bool
 checkDihedronGeneralAlgebra =
   let k0    = the (RecBox BoxInt) emptyRecBox
       k1    = wrapRecBox k0
       finD  = dihedron 3 1 2 (-1)
-      hmD   = twoKeyPlanarBlock (k0, k1) 3 1 2 (-1)
+      hmD   = planarBlockOn (k0, k1) 3 1 2 (-1)
       (dDiag, dOff) = partitionDiagOffNested finD
       idK   = diagEmbedNested (setBox k0 (MkBoxInt 1) (singletonBox k1 (MkBoxInt 1)))
-      hmAdj = subM (scaleM (traceNested hmD) idK) hmD
+      hmAdj = adjugateOn (k0, k1) hmD
       e1    = filterNestedBox (\r, c => (r == the (Fin 2) FZ) == (c == FZ)) finD
       o1    = filterNestedBox (\r, c => (r == the (Fin 2) FZ) /= (c == FZ)) finD
       gi    = quatUnitI
       gj    = quatUnitJ
       gk    = quatUnitK
-      i4    = diracId4
-      nilK  = subM (twoKeyPlanarBlock (k0, k1) 0 0 1 0) (twoKeyPlanarBlock (k0, k1) 0 1 0 0)
-      wilsonF = wilsonSignedTraceBoxProp 2 transposeNested finD
-      wilsonH = wilsonSignedTraceBoxProp 2 transposeNested hmD
+      i4    = spinorId4
+      nilK  = subM (planarBlockOn (k0, k1) 0 0 1 0) (planarBlockOn (k0, k1) 0 1 0 0)
+      wilsonF = signedTraceShare 2 transposeNested finD
+      wilsonH = signedTraceShare 2 transposeNested hmD
+      (eg0, eg1, eg2, eg5) = coupledGradeFlipGens pairVacKey vacKey0 vacKey1
+      emFlipOk = anticommuteNested eg0 eg1 == BoxLeaf &&
+                 anticommuteNested eg1 eg2 == BoxLeaf &&
+                 anticommuteNested eg2 eg5 == BoxLeaf
   in (dDiag == e1) && (dOff == o1) &&
      (composeNested hmD hmAdj == scaleM (detOn (setBox k0 OneBit (singletonBox k1 OneBit)) hmD) idK) &&
      (wilsonF == wilsonH) &&
      (composeNested nilK nilK == BoxLeaf) &&
      (composeNested gi gi == negM i4) &&
      (composeNested gi gj == gk) &&
-     (composeNested diracGamma0 diracGamma0 == i4)
+     (composeNested gradeFlip0 gradeFlip0 == i4) &&
+     emFlipOk
 ```

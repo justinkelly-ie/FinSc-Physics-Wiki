@@ -12,7 +12,18 @@ import FinScPhysics
 
 ---
 
+Most eponyms turn transparent arithmetic into a wall of proper nouns. When a simple rule about nested boxes gets named after a physicist, it hides the fact that the underlying operation is just basic accounting.
+Stripping away the names from Physics AuditSpec.md reveals how simple the actual rules are:
+- "Closed Wilson loop" (wilsonOk) = Round-trip path invariance. If you step around a closed triangle of three sites (A → B → C → A), multiplying the link values along the way, the resulting total does not change even if you twist your local coordinate frame at each corner.
+- "Gauge transformation" (gauge3) = Local coordinate relabeling. You are allowed to rotate your internal reference frame independently at every site, provided you adjust the connecting links between sites to match.
+- "Kirchhoff nodal current" (kirchOk) = Inflow equals outflow. At any site in a network, the sum of weighted differences flowing in from neighbors must equal what flows out (totalMassBox cur == 0). Nothing vanishes or piles up at a junction.
+- "Klein-Gordon evolution" (waveOk) = Reversible neighbor-averaging. A site’s next value is determined strictly by comparing it to its immediate neighbors, stepped forward in a way that can be played backward to recover the exact starting state.
+- "Clifford/Dirac algebra" (cliffOk) = Order-sensitive flips. A set of grid operations where doing A then B gives the exact opposite sign of doing B then A (\(AB = -BA\)).
+- "Symplectic Verlet" (verletOk) = Exact leapfrog stepping. Updating position and rate-of-change in alternating half-steps so rounding errors never accumulate and time reversal is exact.
+In this framework, photons are simply what happens when a step-by-step neighbor-difference ripple (t = 1) gains enough dimensions (t = 2) to form closed round-trip loops whose total value stays invariant under local relabeling. No proper nouns required.
+
 ## 1. Variational Mechanics, Symplectic Verlet & Sparse Wave Stencils
+
 
 ```idris
 public export
@@ -25,7 +36,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
           q0 = fromSeqBox [0, 0]
           q1 = fromSeqBox [2, 3]
           q2 = fromSeqBox [4, 6]
-      in eulerLagrangeResidual g2 emptyRecBox q0 q1 q2 == BoxLeaf &&
+      in stationarityResidual g2 emptyRecBox q0 q1 q2 == BoxLeaf &&
          canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
          trajectoryAction g2 emptyRecBox (fromSeqBox {n = 3} [q0, q1, q2]) == 26
 
@@ -33,8 +44,8 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
     verletOk =
       let quarticV = polyX * polyX * polyX * polyX
           st0      = (singletonBox (the (Fin 1) FZ) 2, singletonBox (the (Fin 1) FZ) (-5))
-          st6      = symplecticVerletSteps 6 quarticV st0
-          stBack   = flipPhaseMomentum (symplecticVerletSteps 6 quarticV (flipPhaseMomentum st6))
+          st6      = leapfrogSteps 6 quarticV st0
+          stBack   = flipPhaseMomentum (leapfrogSteps 6 quarticV (flipPhaseMomentum st6))
       in stBack == st0
 
     trans1DOFOk : Bool
@@ -49,7 +60,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
         k1 : Box (Box BoxInt (Fin 1)) (Fin 1)
         k1 = singletonNestedBox FZ FZ (MkBoxInt 1)
         mPow : Box (Box BoxInt (Fin 2, Fin 1)) (Fin 2, Fin 1)
-        mPow = powWith id21 composeNested (symplecticTransferBox dom1 2 k1) 12
+        mPow = powWith id21 composeNested (phaseTransferBox dom1 2 k1) 12
         invM : Box (Box BoxInt (Fin 2, Fin 1)) (Fin 2, Fin 1)
         invM =
           kroneckerNested (singletonNestedBox (the (Fin 2) FZ) FZ (MkBoxInt (-3))) id1 <+>
@@ -59,7 +70,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
         vInit : Box BoxInt (Fin 2, Fin 1)
         vInit = fromListBox [((FZ, FZ), MkBoxInt 3), ((FS FZ, FZ), MkBoxInt (-2))]
         vBack : Box BoxInt (Fin 2, Fin 1)
-        vBack = actNestedR (powWith id21 composeNested invM 12) (evolveSymplecticTransfer 12 dom1 2 k1 vInit)
+        vBack = actNestedR (powWith id21 composeNested invM 12) (evolvePhaseTransfer 12 dom1 2 k1 vInit)
         detPow : BoxInt
         detPow = detOn (setBox (FZ, FZ) OneBit (singletonBox (FS FZ, FZ) OneBit)) mPow
 
@@ -73,7 +84,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
         qpInit : Box BoxInt (Fin 2, Fin 2)
         qpInit = fromListBox [((FZ, FZ), MkBoxInt 2), ((FZ, FS FZ), MkBoxInt (-1))]
         qp2 : Box BoxInt (Fin 2, Fin 2)
-        qp2 = evolveSymplecticTransfer 3 dom2 1 kCoup qpInit
+        qp2 = evolvePhaseTransfer 3 dom2 1 kCoup qpInit
 
     transOk : Bool
     transOk = trans1DOFOk && trans2DOFOk
@@ -93,12 +104,12 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
     waveOk =
       let s3       = (spaceBasis {n = 3}).unitAxes
           psi3     = singletonBox (the (Space 3) [0, 0, 0]) 4 <+> singletonBox (the (Space 3) [1, 0, -1]) (-3)
-          (a3, b3) = evolveKleinGordon 3 s3 2 (BoxLeaf, psi3)
-          (r3, _)  = evolveKleinGordon 3 s3 2 (b3, a3)
+          (a3, b3) = evolveWaveStencil 3 s3 2 (BoxLeaf, psi3)
+          (r3, _)  = evolveWaveStencil 3 s3 2 (b3, a3)
           sPure    = (recBoxBasis 2).unitAxes
           psiP     = singletonBox (mkRecBoxCoord [0, 0]) 5 <+> singletonBox (mkRecBoxCoord [1, 1]) (-2)
-          (aP, bP) = evolveKleinGordon 2 sPure 1 (BoxLeaf, psiP)
-          (rP, _)  = evolveKleinGordon 2 sPure 1 (bP, aP)
+          (aP, bP) = evolveWaveStencil 2 sPure 1 (BoxLeaf, psiP)
+          (rP, _)  = evolveWaveStencil 2 sPure 1 (bP, aP)
       in r3 == psi3 && rP == psiP
 ```
 
@@ -118,18 +129,18 @@ checkGaugeAndSpin =
             singletonBox (the (Fin 2, Fin 2) (FS FZ, FS FZ)) (-4)
       qSum = the (Box BoxInt (Fin 2, Fin 2) -> BoxInt) (\v => v <.> v)
       q0   = qSum psi
-      cliffOk = composeNested diracGamma2 diracGamma2 == negM diracId4 &&
-                anticommuteNested diracGamma0 diracGamma2 == BoxLeaf &&
-                anticommuteNested diracGamma0 diracGamma5 == BoxLeaf &&
-                anticommuteNested diracGamma1 diracGamma2 == BoxLeaf &&
-                anticommuteNested diracGamma1 diracGamma5 == BoxLeaf &&
-                anticommuteNested diracGamma2 diracGamma5 == BoxLeaf
+      cliffOk = composeNested gradeFlip2 gradeFlip2 == negM spinorId4 &&
+                anticommuteNested gradeFlip0 gradeFlip2 == BoxLeaf &&
+                anticommuteNested gradeFlip0 gradeFlip5 == BoxLeaf &&
+                anticommuteNested gradeFlip1 gradeFlip2 == BoxLeaf &&
+                anticommuteNested gradeFlip1 gradeFlip5 == BoxLeaf &&
+                anticommuteNested gradeFlip2 gradeFlip5 == BoxLeaf
       gamOk = cliffOk &&
-              qSum (actNestedR diracGamma0 psi) == q0 &&
-              qSum (actNestedR diracGamma1 psi) == q0 &&
-              qSum (actNestedR diracGamma2 psi) == q0 &&
-              qSum (actNestedR diracGamma5 psi) == q0
-      -- Non-commuting Wigner-Thomas chiral spinor boost composition
+              qSum (actNestedR gradeFlip0 psi) == q0 &&
+              qSum (actNestedR gradeFlip1 psi) == q0 &&
+              qSum (actNestedR gradeFlip2 psi) == q0 &&
+              qSum (actNestedR gradeFlip5 psi) == q0
+      -- Non-commuting boost order-dependent chiral spinor precession
       d1  = dihedron 3 0 0 (-1)
       d2  = dihedron 2 0 1 0
       d12 = composeNested d2 d1
@@ -140,15 +151,15 @@ checkGaugeAndSpin =
       c21 = chiralPairBox adjugate d21
       wignerOk = not (c12 == c21) &&
                  composeNested c2 c1 == c12 &&
-                 diracScalarPairing (actNestedR c12 psi) ==
-                 det d12 * diracScalarPairing psi
-      -- 3-vertex non-Abelian pure-nested-Box Wilson-loop gauge invariance
+                 indefiniteSpinPairing (actNestedR c12 psi) ==
+                 det d12 * indefiniteSpinPairing psi
+      -- 3-vertex closed-loop local frame relabeling invariance (Fin 2 & emergent P(b_1))
       link3' = \u, v => composeNested (gauge3 u) (composeNested (link3 u v) (transposeNested (gauge3 v)))
       loop3  = the (Fin 4 -> Fin 3) (\case FZ => FZ; FS FZ => FS FZ; FS (FS FZ) => FS (FS FZ); FS (FS (FS _)) => FZ)
       w3Orig = composePathNested {m = 2} link3  loop3
       w3Gaug = composePathNested {m = 2} link3' loop3
-      wilsonOk = wilsonSignedTraceBoxProp 4 transposeNested w3Orig == wilsonSignedTraceBoxProp 4 transposeNested w3Gaug
-  in gamOk && wignerOk && wilsonOk
+      wilsonOk = signedTraceShare 4 transposeNested w3Orig == signedTraceShare 4 transposeNested w3Gaug
+  in gamOk && wignerOk && wilsonOk && checkEmergentSpinHolonomy
   where
     link3 : Fin 3 -> Fin 3 -> Box (Box BoxInt (Fin 2, Fin 2)) (Fin 2, Fin 2)
     link3 FZ (FS FZ)           = quatBox 1 1 2 0
@@ -193,8 +204,8 @@ checkConservationAndThermal =
       spec  = 2 + polyX + 3 * polyX * polyX
       qLow  = MkProportion 1 4
       qHigh = MkProportion 3 4
-      pSumL = addProportion (gibbsLevelShare spec qLow 0)
-                            (addProportion (gibbsLevelShare spec qLow 1) (gibbsLevelShare spec qLow 2))
+      pSumL = addProportion (levelWeightShare spec qLow 0)
+                            (addProportion (levelWeightShare spec qLow 1) (levelWeightShare spec qLow 2))
       thermOk = pSumL == MkProportion 1 1 &&
                 propLt (meanEnergyProp spec qLow) (meanEnergyProp spec qHigh)
       lensOk = case observeLinearWith (homogPolyLens 2 100 13) (spreadZ 2) of

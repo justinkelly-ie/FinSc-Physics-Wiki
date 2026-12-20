@@ -14,9 +14,9 @@ import FinScPhysics
 
 | Module | Role | Extra Types | Rationale |
 | :--- | :--- | :--- | :--- |
-| `FinScPhysics.Variational` | Discrete Euler–Lagrange, symplectic Verlet & `O(log n)` N-DOF transfer `Box`, sparse Klein–Gordon | **0** | Composes `MultisetAlgebra`, nested `Box`, `kroneckerNested`, `Stream`, `GohBound`, `iterateN`, and `powWith`. |
-| `FinScPhysics.GaugeSpin` | Sparse Clifford/Dirac `kroneckerNested`, chiral `chiralPairBox`, lattice Wilson loops | **0** | Composes nested `Box`, `kroneckerNested`, and `Proportion`. |
-| `FinScPhysics.Conservation` | Kirchhoff `[D_V, G]`, doubly-stochastic kernels, coherence share & Gibbs `Proportion` | **0** | Composes nested `Box`, `Proportion`, and `ExternalLens`. |
+| `FinScPhysics.Variational` | Discrete stationarity, leapfrog & `O(log n)` N-DOF transfer `Box`, sparse wave stencil | **0** | Composes `MultisetAlgebra`, nested `Box`, `kroneckerNested`, `Stream`, `GohBound`, `iterateN`, and `powWith`. |
+| `FinScPhysics.GaugeSpin` | Coordinate-free 2-key/coupled grade-flip `kroneckerNested`, chiral `chiralPairBox`, closed-loop `signedTraceShare` | **0** | Composes nested `Box`, `kroneckerNested`, and `Proportion` (over `Fin 2` and emergent `Configuration`). |
+| `FinScPhysics.Conservation` | Nodal flow `[D_V, G]`, doubly-stochastic kernels, coherence share & level `Proportion` | **0** | Composes nested `Box`, `Proportion`, and `ExternalLens`. |
 | `FinScPhysics` | Public Layer 4 re-export facade | **0** | Re-exports Layers 1–3 alongside `FinScPhysics.*`. |
 
 ## Compile-Time `QTT 0` Facade & Sterling Boundary Verification
@@ -29,9 +29,9 @@ public export
        tel   = (400, 4, True)
        dom2  = finSupportBox 2
        mId2  = blueMetric {n = 2}
-       wTr   = wilsonSignedTraceBoxProp 2 transposeNested unitMatJ
+       wTr   = signedTraceShare 2 transposeNested unitMatJ
        spec  = 1 + 2 * polyX
-       gSh   = gibbsLevelShare spec (MkProportion 1 3) 1
+       gSh   = levelWeightShare spec (MkProportion 1 3) 1
        coh   = ensembleCoherenceShare [fromSeqBox {n = 2} [3, 4], fromSeqBox {n = 2} [5, 12]]
    in isValidProportion pOk &&
       (gohSubTicks == 4) &&
