@@ -5,7 +5,7 @@ The vacuum splits into a zero-sum dipole `+10` at `[]` (`[0]`) and `-10` at `wra
 - **Initial State:** [`Pre-Time`](PreTime.md) (`[]`, `0D`, `Q_act = 0`)
 - **Dimension:** `1D` (`X:[0..1]`)
 - **Active Quadrance `Q_act`:** `400` (`100.0%`)
-- **Matter Quadrance `Q_rel`:** `0`
+- **Matter Quadrance `Q_res`:** `0`
 - **Channel Nodes `(pol, load, thr)`:** `(2, 0, 0)`
 - **Net Sum / Balanced:** `0` / `True`
 
@@ -17,6 +17,6 @@ The vacuum splits into a zero-sum dipole `+10` at `[]` (`[0]`) and `-10` at `wra
   - `[]`: `[10]`
   - `wrapRecBox emergentAxis0`: `[-10]`
 - **Edges:** `(none)`
-- **Shape 5 Relics:** `(none)`
+- **Bound-Matter Residue:** `(none)`
 
 Previous: [`Pre-Time`](PreTime.md) | Next: [`Tick 1`](Tick1.md)

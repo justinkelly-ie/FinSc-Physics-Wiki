@@ -4,7 +4,7 @@ title: First Five Ticks of the Universe (App1 Trace Spec)
 
 # First Five Ticks of the Universe (`App1` Trace Specification)
 
-Executable literate Idris 2 specification tracing a closed linear `App1` (`ClosedBox`, `QTT 1`, `NoThrow`) universe from **Pre-Time (`[]`)** through **Tick 0 (`t = 0`)** to **Tick 6 (`t = 6`)** under the **One Universal Parameter-Free Dynamics Law** across both **Model A** (`ClosedBox (AxisBasis (Space 1)) (EvolutionState (Space 1))`) and **Model B** (`ClosedBox () Configuration`), with passive read-only inspection via `observeClosedPure` (`0 same : uOut = uIn`).
+Executable literate Idris 2 specification tracing the closed linear `App1` (`Universe = ClosedBox Configuration`, `QTT 1`, `NoThrow`) universe from **Pre-Time (`[]`)** through **Tick 0 (`t = 0`)** to **Tick 6 (`t = 6`)** under the **One Universal Parameter-Free Dynamics Law**, with passive read-only inspection via `observeClosedPure` (`0 same : uOut = uIn`).
 
 ```idris
 module Wiki.FirstFiveTicksSpec
@@ -18,21 +18,13 @@ import FinScPhysics
 
 ---
 
-## 1. Canonical Basis, Vacuum Split Seed & Compile-Time `QTT 0` Proof
+## 1. Vacuum Split Seed & Compile-Time `QTT 0` Proof
 
 ```idris
 public export
-firstFiveBasisA : AxisBasis (Space 1)
-firstFiveBasisA = spaceBasis {n = 1}
-
-public export
-firstFiveBasisB : AxisBasis Configuration
-firstFiveBasisB = emptyAxisBasis
-
-public export
 0 prfPreTimeAndTick0 :
   (let rPre = the Configuration emptyRecBox
-       s0   = seedBoundDipole (spaceBasis {n = 1}) [0] [1] 10
+       s0   = seedBoundDipole [0] [1] 10
    in (renderRecBox rPre == "[]") &&
       (totalMassRecBox rPre == 0) &&
       (stateQuadrance s0 == 400) &&
@@ -42,66 +34,38 @@ prfPreTimeAndTick0 = Refl
 
 ---
 
-## 2. Linear `App1` Drivers (Model A & Model B)
+## 2. Linear `App1` `Universe` Driver
 
-Both drivers enforce strict `QTT 1` consumption of the closed universe handle (`ClosedBox`), passively inspect each tick via `observeClosedPure id`, and consume the handle once via `closeClosed0D` after `steps`.
+The driver enforces strict `QTT 1` consumption of the closed `Universe` handle, passively inspects each tick via `observeClosedPure id`, and consumes the handle once via `closeClosed0D` after `steps`.
 
 ```idris
-driveA :
+driveUniverse :
   Nat ->
-  (1 u : ClosedBox (AxisBasis (Space 1)) (EvolutionState (Space 1))) ->
-  List (EvolutionState (Space 1)) ->
-  App1 {u = Any} e (List (EvolutionState (Space 1)))
-driveA Z u acc = App1.do
-  _ <- closeClosed0D u
-  App1.pure (reverse acc)
-driveA (S rem) u acc = App1.do
-  u1 <- stepFlatSteps 1 u
-  obs <- observeClosedPure id u1
-  let MkPureObs u2 st _ = obs
-  driveA rem u2 (st :: acc)
-
-export
-runUniversalTraceModelA :
-  (amp : BoxInt) ->
-  (steps : Nat) ->
-  App1 {u = Any} e (List (EvolutionState (Space 1)))
-runUniversalTraceModelA amp steps = App1.do
-  uPre <- bootFlatWith firstFiveBasisA
-  obsPre <- observeClosedPure id uPre
-  let MkPureObs uPre' sPre _ = obsPre
-  u0 <- splitFlatFromVacuum [0] [1] amp uPre'
-  obs0 <- observeClosedPure id u0
-  let MkPureObs u0' s0 _ = obs0
-  driveA steps u0' [s0, sPre]
-
-driveB :
-  Nat ->
-  (1 u : ClosedBox () Configuration) ->
+  (1 u : Universe) ->
   List Configuration ->
   App1 {u = Any} e (List Configuration)
-driveB Z u acc = App1.do
+driveUniverse Z u acc = App1.do
   _ <- closeClosed0D u
   App1.pure (reverse acc)
-driveB (S rem) u acc = App1.do
-  u1 <- stepHereditary0D u
+driveUniverse (S rem) u acc = App1.do
+  u1 <- stepUniverse0D u
   obs <- observeClosedPure id u1
   let MkPureObs u2 r _ = obs
-  driveB rem u2 (r :: acc)
+  driveUniverse rem u2 (r :: acc)
 
 export
-runUniversalTraceModelB :
+runUniverseTrace :
   (amp : BoxInt) ->
   (steps : Nat) ->
   App1 {u = Any} e (List Configuration)
-runUniversalTraceModelB amp steps = App1.do
-  uPre <- bootHereditary0D
+runUniverseTrace amp steps = App1.do
+  uPre <- bootUniverse
   obsPre <- observeClosedPure id uPre
   let MkPureObs uPre' rPre _ = obsPre
   u0 <- splitVacuum0D amp uPre'
   obs0 <- observeClosedPure id u0
   let MkPureObs u0' r0 _ = obs0
-  driveB steps u0' [r0, rPre]
+  driveUniverse steps u0' [r0, rPre]
 ```
 
 ---
@@ -135,34 +99,31 @@ universalTraceOk amp roots =
                (stateNetSum st == 0) &&
                isCanonicalEvolutionState st &&
                verifyRootBalancedDipoles rt &&
-               (stateQuadrance st + relicSelfQuadrance rt <= q0))
+               (stateQuadrance st + matterResidueQuadrance rt <= q0))
          roots &&
      (case roots of
         (_ :: evol) =>
-          monotoneNonNeg (map (\rt => stateQuadrance (rootEvolutionState rt) + relicSelfQuadrance rt) evol)
+          monotoneNonNeg (map (\rt => stateQuadrance (rootEvolutionState rt) + matterResidueQuadrance rt) evol)
         _ => False)
 
 runSelfBoundedEpoch0D : BoxInt -> App1 {u = Any} e Configuration
 runSelfBoundedEpoch0D amp = App1.do
-  u0 <- bootHereditary0D
+  u0 <- bootUniverse
   u1 <- splitVacuum0D amp u0
-  u2 <- stepHereditaryEpoch0D u1
+  u2 <- stepUniverseEpoch0D u1
   closeClosed0D u2
 
 export
 runFirstFiveTicksCheck : App e Bool
 runFirstFiveTicksCheck = do
-  a1 <- app1 (runUniversalTraceModelA 1 6)
-  b1 <- app1 (runUniversalTraceModelB 1 6)
+  b1 <- app1 (runUniverseTrace 1 6)
   let q1Ok = universalTraceOk 1 b1 &&
              (map emergentDimOf b1 == the (List Nat) [0, 1, 1, 1, 1, 1, 1, 1]) &&
-             all (\rt => relicSelfQuadrance rt == 0) b1 &&
-             (length a1 == the Nat 8) &&
-             all (\st => stateNetSum st == 0) a1
-  b10    <- app1 (runUniversalTraceModelB 10    6)
-  b100   <- app1 (runUniversalTraceModelB 100   6)
-  b1000  <- app1 (runUniversalTraceModelB 1000  6)
-  b10000 <- app1 (runUniversalTraceModelB 10000 6)
+             all (\rt => matterResidueQuadrance rt == 0) b1
+  b10    <- app1 (runUniverseTrace 10    6)
+  b100   <- app1 (runUniverseTrace 100   6)
+  b1000  <- app1 (runUniverseTrace 1000  6)
+  b10000 <- app1 (runUniverseTrace 10000 6)
   let expDims : List Nat
       expDims = [0, 1, 1, 2, 3, 3, 3, 3]
       univOk = all (\(amp, rs) =>
@@ -170,13 +131,13 @@ runFirstFiveTicksCheck = do
                       (map emergentDimOf rs == expDims) &&
                       (case rs of
                          (pre :: t0 :: t1 :: t2 :: t3 :: t4 :: rest) =>
-                           (relicSelfQuadrance pre == 0) &&
-                           (relicSelfQuadrance t0  == 0) &&
-                           (relicSelfQuadrance t1  == 0) &&
-                           (relicSelfQuadrance t2  == 0) &&
-                           (relicSelfQuadrance t3  == 0) &&
-                           (relicSelfQuadrance t4  > 0) &&
-                           all (\rt => relicSelfQuadrance rt > 0) rest
+                           (matterResidueQuadrance pre == 0) &&
+                           (matterResidueQuadrance t0  == 0) &&
+                           (matterResidueQuadrance t1  == 0) &&
+                           (matterResidueQuadrance t2  == 0) &&
+                           (matterResidueQuadrance t3  == 0) &&
+                           (matterResidueQuadrance t4  > 0) &&
+                           all (\rt => matterResidueQuadrance rt > 0) rest
                          _ => False))
                    [(10, b10), (100, b100), (1000, b1000), (10000, b10000)]
       axes3Ok = case (lastM b100, lastM b1000, lastM b10000) of
@@ -185,18 +146,18 @@ runFirstFiveTicksCheck = do
                         q0_4 = 4 * 10000 * 10000
                         pA3  = tdivPosBox (1000 * stateQuadrance (rootEvolutionState r1000))  q0_3
                         pA4  = tdivPosBox (1000 * stateQuadrance (rootEvolutionState r10000)) q0_4
-                        pR3  = tdivPosBox (1000 * relicSelfQuadrance r1000)  q0_3
-                        pR4  = tdivPosBox (1000 * relicSelfQuadrance r10000) q0_4
-                    in (boxNonZeroCount (relicL1ByAxis r100)   == 3) &&
-                       (boxNonZeroCount (relicL1ByAxis r1000)  == 3) &&
-                       (boxNonZeroCount (relicL1ByAxis r10000) == 3) &&
+                        pR3  = tdivPosBox (1000 * matterResidueQuadrance r1000)  q0_3
+                        pR4  = tdivPosBox (1000 * matterResidueQuadrance r10000) q0_4
+                    in (boxNonZeroCount (matterResidueByAxis r100)   == 3) &&
+                       (boxNonZeroCount (matterResidueByAxis r1000)  == 3) &&
+                       (boxNonZeroCount (matterResidueByAxis r10000) == 3) &&
                        (abs (pA3 - pA4) <= 10) &&
                        (abs (pR3 - pR4) <= 40)
                   _ => False
   ep100 <- app1 (runSelfBoundedEpoch0D 100)
   let epOk = (boxNonZeroCount (rootEmergentAxes ep100) == 3) &&
-             (relicSelfQuadrance ep100 > 0) &&
-             (boxNonZeroCount (relicL1ByAxis ep100) == 3) &&
+             (matterResidueQuadrance ep100 > 0) &&
+             (boxNonZeroCount (matterResidueByAxis ep100) == 3) &&
              (totalMassRecBox ep100 == 0)
   pure (q1Ok && univOk && axes3Ok && epOk)
 
@@ -217,8 +178,8 @@ formatPermille num den =
     else let pm = tdivPosBox (1000 * num) den
          in show (tdivPosBox pm 10) ++ "." ++ show (modBox pm 10) ++ "%"
 
-formatRelicAxes : Box BoxInt Configuration -> String
-formatRelicAxes axBox =
+formatResidueAxes : Box BoxInt Configuration -> String
+formatResidueAxes axBox =
   let items = reverse $ foldBox
                 (\axKey, w, acc =>
                    let lbl = maybe "?" axisLabel1Based (axisAtomIndex axKey)
@@ -227,10 +188,10 @@ formatRelicAxes axBox =
                 axBox
   in joinWithComma items
 
-formatAxisSpans : EvolutionState Configuration -> String
+formatAxisSpans : EvolutionState -> String
 formatAxisSpans st =
   let pol   = polarityBox st
-      axes  = activeAxisAtomsOf (recBoxBasis 0) pol
+      axes  = activeAxisAtomsOf 0 pol
       spans = reverse $ foldBox
                 (\axKey, _, acc =>
                    let lbl = maybe "?" axisLabel1Based (axisAtomIndex axKey)
@@ -258,17 +219,17 @@ formatUniversalRows amp idx (rt :: rts) =
       dims  = emergentDimOf rt
       q0    = 4 * amp * amp
       qAct  = stateQuadrance st
-      qRel  = relicSelfQuadrance rt
-      qDef  = if idx == 0 then MkBoxInt 0 else q0 - qAct - qRel
-      rBox  = relicL1ByAxis rt
+      qRes  = matterResidueQuadrance rt
+      qDef  = if idx == 0 then MkBoxInt 0 else q0 - qAct - qRes
+      rBox  = matterResidueByAxis rt
       rL1   = totalMassBox rBox
       line  = "  " ++ lbl ++
               " | dim=" ++ show dims ++ "D" ++
               " | spans=" ++ formatAxisSpans st ++
               " | Qact=" ++ show qAct ++ " (" ++ formatPermille qAct q0 ++ ")" ++
-              " | Qrel=" ++ show qRel ++ " (" ++ formatPermille qRel q0 ++ ")" ++
+              " | Qres=" ++ show qRes ++ " (" ++ formatPermille qRes q0 ++ ")" ++
               " | Qdef=" ++ formatPermille qDef q0 ++
-              " | relL1=" ++ show rL1 ++ " | axes=[" ++ formatRelicAxes rBox ++ "]" ++
+              " | resL1=" ++ show rL1 ++ " | axes=[" ++ formatResidueAxes rBox ++ "]" ++
               " | pol=" ++ show (nestedNodeCount (polarityBox st)) ++
               " | load=" ++ show (nestedNodeCount (loadBox st)) ++
               " | thr=" ++ show (nestedNodeCount (throttleBox st)) ++
@@ -291,50 +252,50 @@ formatDetailedRoot idx rt =
                 pol
       rels  = reverse $ foldRecBox
                 (\entry, w, acc =>
-                   case unpackLocalizedKey entry of
-                     Just (pos, axK) => ("    Relic " ++ renderRecBox pos ++ " [axis=" ++ renderRecBox axK ++ "]: " ++ show w) :: acc
+                   case unpackMatterKey entry of
+                     Just (pos, axK) => ("    Residue " ++ renderRecBox pos ++ " [axis=" ++ renderRecBox axK ++ "]: " ++ show w) :: acc
                      Nothing         => acc)
                 []
                 rt
   in [ "----------------------------------------------------------------"
      , lbl ++ " | dim=" ++ show (emergentDimOf rt) ++ "D" ++
        " | Qact=" ++ show (stateQuadrance st) ++
-       " | Qrel=" ++ show (relicSelfQuadrance rt) ++
+       " | Qres=" ++ show (matterResidueQuadrance rt) ++
        " | net=" ++ show (totalMassRecBox rt) ++
        " | bal=" ++ show (verifyRootBalancedDipoles rt)
      , "  Sites:"
      ] ++ (if isNil sites then ["    (none)"] else sites) ++
      ["  Edges:"] ++ (if isNil edges then ["    (none)"] else edges) ++
-     ["  Shape 5 Relics:"] ++ (if isNil rels then ["    (none)"] else rels)
+     ["  Bound-Matter Residue:"] ++ (if isNil rels then ["    (none)"] else rels)
 
 export
 formatFirstFiveTicksReport : App e (List String)
 formatFirstFiveTicksReport = do
-  b1     <- app1 (runUniversalTraceModelB 1     6)
-  b10    <- app1 (runUniversalTraceModelB 10    6)
-  b100   <- app1 (runUniversalTraceModelB 100   6)
-  b1000  <- app1 (runUniversalTraceModelB 1000  6)
-  b10000 <- app1 (runUniversalTraceModelB 10000 6)
+  b1     <- app1 (runUniverseTrace 1     6)
+  b10    <- app1 (runUniverseTrace 10    6)
+  b100   <- app1 (runUniverseTrace 100   6)
+  b1000  <- app1 (runUniverseTrace 1000  6)
+  b10000 <- app1 (runUniverseTrace 10000 6)
   let detail10 = concat (zipWith formatDetailedRoot [0..7] b10)
   pure $
     [ "================================================================"
-    , "  UNIVERSAL LAW: QUANTUM FLOOR (amp=1, Model B, 0 skips)"
+    , "  UNIVERSAL LAW: QUANTUM FLOOR (amp=1, 0 skips)"
     , "================================================================"
     ] ++ formatUniversalRows 1 0 b1 ++
     [ "================================================================"
-    , "  UNIVERSAL LAW: 0D -> 3+1D & SHAPE 5 (amp=10)"
+    , "  UNIVERSAL LAW: 0D -> 3+1D & BOUND MATTER (amp=10)"
     , "================================================================"
     ] ++ formatUniversalRows 10 0 b10 ++
     [ "================================================================"
-    , "  UNIVERSAL LAW: 0D -> 3+1D & SHAPE 5 (amp=100)"
+    , "  UNIVERSAL LAW: 0D -> 3+1D & BOUND MATTER (amp=100)"
     , "================================================================"
     ] ++ formatUniversalRows 100 0 b100 ++
     [ "================================================================"
-    , "  UNIVERSAL LAW: 0D -> 3+1D & SHAPE 5 (amp=1000)"
+    , "  UNIVERSAL LAW: 0D -> 3+1D & BOUND MATTER (amp=1000)"
     , "================================================================"
     ] ++ formatUniversalRows 1000 0 b1000 ++
     [ "================================================================"
-    , "  UNIVERSAL LAW: 0D -> 3+1D & SHAPE 5 (amp=10000)"
+    , "  UNIVERSAL LAW: 0D -> 3+1D & BOUND MATTER (amp=10000)"
     , "================================================================"
     ] ++ formatUniversalRows 10000 0 b10000 ++
     [ "================================================================"

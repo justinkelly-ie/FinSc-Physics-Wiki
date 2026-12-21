@@ -95,18 +95,18 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
     freezeOk : Bool
     freezeOk =
       let solidAct = freezeTrajectoryAction (MkGohBound 4) 10 actStream
-      in solidAct.relicState == 20 &&
+      in solidAct.residueState == 20 &&
          ssYieldsUsed solidAct == 4 &&
          ssStepsUsed solidAct == 5 &&
          solidAct.freezeReason == YieldExhausted
 
     waveOk : Bool
     waveOk =
-      let s3       = (spaceBasis {n = 3}).unitAxes
+      let s3       = spaceUnitAxes {n = 3}
           psi3     = singletonBox (the (Space 3) [0, 0, 0]) 4 <+> singletonBox (the (Space 3) [1, 0, -1]) (-3)
           (a3, b3) = evolveWaveStencil 3 s3 2 (BoxLeaf, psi3)
           (r3, _)  = evolveWaveStencil 3 s3 2 (b3, a3)
-          sPure    = (recBoxBasis 2).unitAxes
+          sPure    = configUnitAxes 2
           psiP     = singletonBox (mkRecBoxCoord [0, 0]) 5 <+> singletonBox (mkRecBoxCoord [1, 1]) (-2)
           (aP, bP) = evolveWaveStencil 2 sPure 1 (BoxLeaf, psiP)
           (rP, _)  = evolveWaveStencil 2 sPure 1 (bP, aP)
@@ -221,15 +221,14 @@ checkConservationAndThermal =
 public export
 checkCrossLayerFacade : Bool
 checkCrossLayerFacade =
-  let dpA = seedBoundDipole (spaceBasis {n = 2}) [4, 5] [4, 6] 10
-      dpB = seedBoundDipole (recBoxBasis 2)     [4, 5] [4, 6] 10
-      eaA = (dpA, True, MkBoxInt 0)
-      (stA1, _) = stepDynamics (spaceBasis {n = 2}) dpA
-  in isValidEndAudit eaA &&
-     isJust (toSubsetBy isValidEndAudit eaA) &&
+  let dp        = seedBoundDipole [4, 5] [4, 6] 10
+      ea        = (dp, MkBoxInt 0, True, MkBoxInt 0)
+      (st1, _)  = stepDynamics 2 dp
+  in isValidEndAudit ea &&
+     isJust (toSubsetBy isValidEndAudit ea) &&
      checkEmergentOperatorAxes &&
-     (stateQuadrance dpA == 400) &&
-     (stateNetSum stA1 == 0) &&
-     (totalMassRecBox (packEvolutionStateToRoot emptyRecBox dpB) == 0) &&
-     (fieldCoreQuadranceShare (spaceBasis {n = 2}) [3, 4] [5, 7] dpA == MkProportion 1 1)
+     (stateQuadrance dp == 400) &&
+     (stateNetSum st1 == 0) &&
+     (totalMassRecBox (packEvolutionStateToRoot emptyRecBox dp) == 0) &&
+     (fieldCoreQuadranceShare [3, 4] [5, 7] dp == MkProportion 1 1)
 ```

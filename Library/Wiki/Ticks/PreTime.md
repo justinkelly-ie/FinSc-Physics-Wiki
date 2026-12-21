@@ -5,7 +5,7 @@ Before `t = 0`, the closed universe handle (`ClosedBox () Configuration`) boots 
 - **State Source:** [`FirstFiveTicksSpec.md`](../FirstFiveTicksSpec.md) (`bootHereditary0D`)
 - **Dimension:** `0D` (`rootEmergentAxes = BoxLeaf`)
 - **Active Quadrance `Q_act`:** `0`
-- **Matter Quadrance `Q_rel`:** `0`
+- **Matter Quadrance `Q_res`:** `0`
 - **Net Sum / Balanced:** `0` / `True`
 
 ## Action on Pre-Time
@@ -15,6 +15,6 @@ Before `t = 0`, the closed universe handle (`ClosedBox () Configuration`) boots 
 - `renderRecBox`: `[]`
 - **Sites:** `(none)`
 - **Edges:** `(none)`
-- **Shape 5 Relics:** `(none)`
+- **Bound-Matter Residue:** `(none)`
 
 Next: [`Tick 0`](Tick0.md)
