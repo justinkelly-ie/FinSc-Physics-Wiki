@@ -20,7 +20,7 @@ In the earlier prototype multiset libraries (`BoxNat = Multiset Nat ()`), a natu
 
 | Concrete Two-Key Chart | Two Keys `(k0, k1)` | Underlying Container Role |
 | :--- | :--- | :--- |
-| **`Fin 2`** | `(FZ, FS FZ)` | Canonical Peano two-key `Ord` type used in `GaugeSpin` (`dihedron`, `diracGamma*`) |
+| **`Fin 2`** | `(FZ, FS FZ)` | Canonical Peano two-key `Ord` type used in `GaugeSpin` (`planarBlock`, `gradeFlip*`) |
 | **`(RecBox BoxInt)` (`BoxNat`-style depth keys)** | `(emptyRecBox, wrapRecBox emptyRecBox)` (`[]`, `[[]]`) | Pure hereditary tally keys requiring no built-in `Data.Fin` |
 | **Emergent Lattice (`Space n`)** | Any two distinct integer lattice vectors `[0, 0]`, `[1, 0]` | Arbitrary geometric sub-plane extracted from affine space |
 
@@ -37,10 +37,10 @@ public export
 0 prfTwoKeyChartEquivalence :
   (let k0   = the (RecBox BoxInt) emptyRecBox
        k1   = wrapRecBox k0
-       finA = dihedron 3 1 2 (-1)
-       finB = dihedron 2 (-1) 1 4
-       hmA  = planarBlockOn (k0, k1) 3 1 2 (-1)
-       hmB  = planarBlockOn (k0, k1) 2 (-1) 1 4
+       finA = planarBlock 3 1 2 (-1)
+       finB = planarBlock 2 (-1) 1 4
+       hmA  = planarBlockOn (k0, k1) (MkBoxInt 3) 1 2 (-1)
+       hmB  = planarBlockOn (k0, k1) (MkBoxInt 2) (-1) 1 4
        finP = composeNested finB finA
        hmP  = composeNested hmB hmA
        grK  = setMirroredEdge id k0 k1 (MkBoxInt 1) BoxLeaf
@@ -106,7 +106,7 @@ prfHyperOpExponentAndLightConeBridge = Refl
 ## 4. Downstream Tensor Spinors (`D (x) D` & Dirac) in Layer 4
 
 Once Layers 1 and 2 establish domain-free nested-`Box` (`composeNested`, `kroneckerNested`, `det`, `traceNested`, `partitionDiagOffNested`, `filterNestedBox`) and `RecBox` (`hyperOp`) algebra, Layer 4 (`FinScPhysics.GaugeSpin`) needs **zero new data types** to construct coordinate-free planar, quaternion, and grade-flip representations over both `(Fin 2, Fin 2)` and emergent `Configuration` (`P(b_1)`):
-- `planarBlockOn`, `adjugateOn`, `dihedron`, and `adjugate` specialize any two-key sub-block (`d * adjugateOn (k0, k1) d == detOn * I`, `prfBoostOrderPrecession`),
+- `planarBlockOn`, `adjugateOn`, `planarBlock`, and `adjugate` specialize any two-key sub-block (`d * adjugateOn (k0, k1) d == detOn * I`, `prfBoostOrderPrecession`),
 - `coupledQuatUnits` / `coupledQuatBox` realize quaternion units over any `(pairK, k0, k1)` (`prfQuaternionTensorAlgebra`, `emergentQuatBox`), and
 - `coupledGradeFlipGens` (`gradeFlip0/1/2/5`) assemble sparse `4 x 4` anticommuting generators (`prfGradeFlipAnticommutation`) whose chiral double-cover action `chiralPairBox adjugate` leaves `indefiniteSpinPairing` invariant (`prfChiralSpinorInvariant`).
 
@@ -116,8 +116,8 @@ checkDihedronGeneralAlgebra : Bool
 checkDihedronGeneralAlgebra =
   let k0    = the (RecBox BoxInt) emptyRecBox
       k1    = wrapRecBox k0
-      finD  = dihedron 3 1 2 (-1)
-      hmD   = planarBlockOn (k0, k1) 3 1 2 (-1)
+      finD  = planarBlock 3 1 2 (-1)
+      hmD   = planarBlockOn (k0, k1) (MkBoxInt 3) 1 2 (-1)
       (dDiag, dOff) = partitionDiagOffNested finD
       idK   = diagEmbedNested (setBox k0 (MkBoxInt 1) (singletonBox k1 (MkBoxInt 1)))
       hmAdj = adjugateOn (k0, k1) hmD
@@ -127,7 +127,7 @@ checkDihedronGeneralAlgebra =
       gj    = quatUnitJ
       gk    = quatUnitK
       i4    = spinorId4
-      nilK  = subM (planarBlockOn (k0, k1) 0 0 1 0) (planarBlockOn (k0, k1) 0 1 0 0)
+      nilK  = subM (planarBlockOn (k0, k1) (MkBoxInt 0) 0 1 0) (planarBlockOn (k0, k1) (MkBoxInt 0) 1 0 0)
       wilsonF = signedTraceShare 2 transposeNested finD
       wilsonH = signedTraceShare 2 transposeNested hmD
       (eg0, eg1, eg2, eg5) = coupledGradeFlipGens pairVacKey vacKey0 vacKey1
