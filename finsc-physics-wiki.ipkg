@@ -1,18 +1,17 @@
 package finsc-physics-wiki
-version = 0.1.0
+version = 0.2.0
 authors = "Justin Kelly"
-brief   = "FinSc-Physics-Wiki: Sterling Audit & Algebraic Law Verification Suite for FinSc-Physics"
+brief   = "FinSc-Physics-Wiki: Sterling Audit & Algebraic Operator Kernel Verification Suite for FinSc-Physics"
 
 depends = base >= 0.8.0
         , linear
         , finsc-box
         , finsc-spacetime
-        , finsc-lens
         , finsc-physics
 
 modules = Wiki.PhysicsSterlingSpec
         , Wiki.PhysicsAuditSpec
-        , Wiki.DihedronGeneralAlgebraSpec
+        , Wiki.PlanarAndSpinAlgebraSpec
         , Wiki.FirstFiveTicksSpec
         , Wiki.Main
 

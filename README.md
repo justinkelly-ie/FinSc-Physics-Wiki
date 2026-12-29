@@ -1,14 +1,14 @@
 # FinSc-Physics-Wiki
 
-Literate Idris 2 verification and physics walkthroughs for the **Layer 4 `FinSc-Physics`** stack (`FinSc-Box` -> `FinSc-SpaceTime` -> `FinSc-Lens` -> `FinSc-Physics`).
+Literate Idris 2 verification and physics walkthroughs for the **`FinSc-Physics` algebraic operator kernel** (`FinSc-Box` -> `FinSc-SpaceTime` -> `FinSc-Physics`, strictly independent of `FinSc-Lens`).
 
 > **Overview Essay:** [Arc I.5 — The First Five Ticks of the Universe](https://justinkelly-ie.github.io/2026/12/21/the-first-five-ticks-parameter-free-3p1d-emergence.html) · [Wiki & Proof Index](https://justinkelly-ie.github.io/wiki/)
 
 ## Specifications
-- [`PhysicsSterlingSpec.md`](Library/Wiki/PhysicsSterlingSpec.md) — Zero-ontology & `QTT 0` Sterling boundary verification.
+- [`PhysicsSterlingSpec.md`](Library/Wiki/PhysicsSterlingSpec.md) — Zero-ontology, observer-independent & `QTT 0` Sterling boundary verification.
 - [`PhysicsAuditSpec.md`](Library/Wiki/PhysicsAuditSpec.md) — Variational mechanics, coordinate-free planar/grade-flip nested-`Box` algebra, lattice gauge holonomy, Kirchhoff conservation, and Gibbs proportions.
-- [`DihedronGeneralAlgebraSpec.md`](Library/Wiki/DihedronGeneralAlgebraSpec.md) — General `Ord k` / `RecBox` `hyperOp` to `Fin 2` `planarBlock` (historically Dihedron) bridge.
-- [`FirstFiveTicksSpec.md`](Library/Wiki/FirstFiveTicksSpec.md) — Live linear `App1` (`Universe = ClosedBox Configuration`, `QTT 1`, `NoThrow`) trace from Pre-Time (`[]`) through `t = 0..6` under the **One Universal Parameter-Free Dynamics Law**.
+- [`PlanarAndSpinAlgebraSpec.md`](Library/Wiki/PlanarAndSpinAlgebraSpec.md) — General `Ord k` / `RecBox` `hyperOp` to `Fin 2` `planarBlock` (historically Dihedron) and quaternion/spinor bridge.
+- [`FirstFiveTicksSpec.md`](Library/Wiki/FirstFiveTicksSpec.md) — Live linear `App1` (`FinScSpaceTime.Dynamics.Universe`: `Universe = ClosedBox Configuration`, `QTT 1`, `NoThrow`) trace from Pre-Time (`[]`) through `t = 0..6` under the **One Universal Parameter-Free Dynamics Law**.
 
 ---
 

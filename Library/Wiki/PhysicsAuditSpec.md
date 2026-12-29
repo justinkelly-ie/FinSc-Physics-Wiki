@@ -94,7 +94,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
 
     freezeOk : Bool
     freezeOk =
-      let solidAct = freezeTrajectoryAction (MkGohBound 4) 10 actStream
+      let solidAct = freezeTrajectoryAction 4 10 actStream
       in solidAct.residueState == 20 &&
          ssYieldsUsed solidAct == 4 &&
          ssStepsUsed solidAct == 5 &&
@@ -117,7 +117,7 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
 
 ## 2. Alternating-Spinor Nested-`Box` Algebra, Chiral Double-Cover Action & Lattice Gauge Holonomy
 
-(See [`DihedronGeneralAlgebraSpec.md`](DihedronGeneralAlgebraSpec.md) for why these `Fin 2` `planarBlock`, `unitMatJ`, `adjugate`, and `quatUnitI/J/K` blocks arise as concrete two-key specializations of Layers 1–2 general `Ord k` nested-`Box` and `RecBox` `hyperOp` algebra.)
+(See [`PlanarAndSpinAlgebraSpec.md`](PlanarAndSpinAlgebraSpec.md) for why these `Fin 2` `planarBlock`, `unitMatJ`, `adjugate`, and `quatUnitI/J/K` blocks arise as concrete two-key specializations of Layers 1–2 general `Ord k` nested-`Box` and `RecBox` `hyperOp` algebra.)
 
 ```idris
 public export
@@ -200,17 +200,16 @@ checkConservationAndThermal =
                 ensembleCoherenceShare aligned == MkProportion 1 1 &&
                 ensembleCoherenceDeficit mixed > 0 &&
                 isUnitShare (ensembleCoherenceShare mixed)
-      -- Gibbs partition normalization + thermal monotonicity + ExternalLens
+      -- Gibbs partition normalization + thermal monotonicity + PolyNumber evaluation
       spec  = 2 + polyX + 3 * polyX * polyX
       qLow  = MkProportion 1 4
       qHigh = MkProportion 3 4
       pSumL = addProportion (levelWeightShare spec qLow 0)
                             (addProportion (levelWeightShare spec qLow 1) (levelWeightShare spec qLow 2))
       thermOk = pSumL == MkProportion 1 1 &&
-                propLt (meanEnergyProp spec qLow) (meanEnergyProp spec qHigh)
-      lensOk = case observeLinearWith (homogPolyLens 2 100 13) (spreadZ 2) of
-                 MkPureObs _ polyVal _ => polyVal == evalHomogPoly 2 (spreadZ 2) 100 13
-  in kirchOk && cohOk && thermOk && lensOk
+                propLt (meanEnergyProp spec qLow) (meanEnergyProp spec qHigh) &&
+                (evalHomogPoly 2 (spreadZ 2) (MkBoxInt 100) 13 == 4 * 100 * 13 - 100 * 100)
+  in kirchOk && cohOk && thermOk
 ```
 
 ---
@@ -222,13 +221,14 @@ public export
 checkCrossLayerFacade : Bool
 checkCrossLayerFacade =
   let dp        = seedBoundDipole [4, 5] [4, 6] 10
-      ea        = (dp, MkBoxInt 0, True, MkBoxInt 0)
       (st1, _)  = stepDynamics 2 dp
-  in isValidEndAudit ea &&
-     isJust (toSubsetBy isValidEndAudit ea) &&
+      rt        = packEvolutionStateToRoot emptyRecBox dp
+  in isCanonicalEvolutionState dp &&
+     isJust (toSubsetBy isCanonicalEvolutionState dp) &&
+     verifyRootBalancedDipoles rt &&
      checkEmergentOperatorAxes &&
      (stateQuadrance dp == 400) &&
+     (stateMatterQuadrance dp == 0) &&
      (stateNetSum st1 == 0) &&
-     (totalMassRecBox (packEvolutionStateToRoot emptyRecBox dp) == 0) &&
-     (fieldCoreQuadranceShare [3, 4] [5, 7] dp == MkProportion 1 1)
+     (totalMassRecBox rt == 0)
 ```

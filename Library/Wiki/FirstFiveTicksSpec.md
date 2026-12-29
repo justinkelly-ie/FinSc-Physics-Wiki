@@ -4,7 +4,7 @@ title: First Five Ticks of the Universe (App1 Trace Spec)
 
 # First Five Ticks of the Universe (`App1` Trace Specification)
 
-Executable literate Idris 2 specification tracing the closed linear `App1` (`Universe = ClosedBox Configuration`, `QTT 1`, `NoThrow`) universe from **Pre-Time (`[]`)** through **Tick 0 (`t = 0`)** to **Tick 6 (`t = 6`)** under the **One Universal Parameter-Free Dynamics Law**, with passive read-only inspection via `observeClosedPure` (`0 same : uOut = uIn`).
+Executable literate Idris 2 specification tracing Layer 2's closed linear `App1` (`FinScSpaceTime.Dynamics.Universe`: `Universe = ClosedBox Configuration`, `QTT 1`, `NoThrow`) universe from **Pre-Time (`[]`)** through **Tick 0 (`t = 0`)** to **Tick 6 (`t = 6`)** under the **One Universal Parameter-Free Dynamics Law**, bridging `0D -> 3+1D` spacetime emergence into `FinSc-Physics` with passive read-only inspection via `observeClosedPure` (`0 same : uOut = uIn`).
 
 ```idris
 module Wiki.FirstFiveTicksSpec
