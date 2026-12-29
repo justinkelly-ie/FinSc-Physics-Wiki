@@ -5,7 +5,7 @@ Under the **One Universal Parameter-Free Dynamics Law** (`stepUniverse0D` in [`U
 1. **Intrinsic `Goh` Sub-Ticks:** `elementaryPolarityCount = 2` (`prfElementaryPolarityTwo = Refl`) yields `gohSubTicks = 2 * 2 = 4` and `gohBaseGenerator = 8` (`(63, 16, 65)`).
 2. **Simplex Retarded Load (`1 / (2D + 1)`):** `stepRetardedLoadBox` propagates `loadBox` at `c = 1` with `minCut = 1`.
 3. **Mutual Interior Bond Pacing:** `mutualBondLoad retLoad posA posB = 2 * min(retA, retB) + retAB` vs `qLink = 2*(pA^2 + pB^2) + u^2` guarantees `c = 1` vacuum-frontier propagation and a flat single-quantum floor (`amp = 1`).
-4. **Self-Describing `P(b_1)` Operator-Axis Closure (`2^2 - 1 = 3` Axes):** `nextEmergentAxis` evaluates `coupledDipoleGen`, `coupledFluxGen`, and `halfCommutatorNested` (`checkEmergentOperatorAxes == True`), unfolding `0D -> 1D -> 2D -> 3D` and closing via `isAxisAlgebraClosed` at `3+1D`.
+4. **Self-Describing `P(b_1)` Operator-Axis Closure (`2^2 - 1 = 3` Axes):** `nextEmergentAxis` evaluates `coupledSkewLeft`, `coupledSkewRight`, and `halfCommutatorNested` (`checkEmergentOperatorAxes == True`), unfolding `0D -> 1D -> 2D -> 3D` and closing via `isAxisAlgebraClosed` at `3+1D`.
 5. **Exothermic Bound-Matter Condensation:** Once `3+1D` closes, `condenseBoundMatter` condenses skipped interior polarity and edge flux via binary `tdiv2Box` (`dQ_res <= dQ_act`) into bound-matter residue (`mkMatterKey`) across `{X, Y, Z}`.
 
 ---

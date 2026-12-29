@@ -12,7 +12,7 @@ With `{X, Y, Z}` active, `nextEmergentAxis` returns `Nothing` and `isAxisAlgebra
 ## Actions on Tick 4
 - **Universe Step:** `stepUniverse0D`
 - **`isAxisAlgebraClosed` -> `condenseBoundMatter`:** Peels opposing dipoles and congested edge fluxes via `tdiv2Box` into `8` bound-matter residue `mkMatterKey` entries (`X: 10`, `Y: 4`, `resL1 = 14`, `Q_res = 76`).
-- **Gravitational Coupling:** `matterLoadSource` feeds condensed matter rest-quadrance `2 * w^2` into `newLoad` (`load` rises from `40` to `122`).
+- **Gravitational Coupling:** `stateMatterLoadSource` feeds condensed matter rest-quadrance `2 * w^2` into `newLoad` (`load` rises from `40` to `122`).
 
 ## Output State
 - **Sites:** `12` active sites across `X:[-1..2]`, `Y:[-1..1]`, `Z:[0..1]`
