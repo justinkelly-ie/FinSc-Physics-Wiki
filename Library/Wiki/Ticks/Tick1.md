@@ -10,7 +10,7 @@ Under the **One Universal Parameter-Free Dynamics Law** (`stepUniverse0D`), `loa
 - **Net Sum / Balanced:** `0` / `True`
 
 ## Actions on Tick 1
-- **Universe Step:** `stepUniverse0D` (`stepDynamicsWithHook` with `gohSubTicks = 4`, `gohBaseGenerator = 8`).
+- **Universe Step:** `stepUniverse0D` (`stepDynamics` with `gohSubTicks = 4`, `gohBaseGenerator = 8`).
 - **Even/Odd Checkerboard Sweep (`X`):** Propagates polarity outward to `[-1]` (`+1`) and `[2]` (`-1`) while generating antisymmetric link fluxes `[-4, 17, -4]`.
 - **Load Update:** Seeds `loadBox` (`2` nodes) from `activeQuadranceSource pol0` for retarded pacing at `t = 2`.
 

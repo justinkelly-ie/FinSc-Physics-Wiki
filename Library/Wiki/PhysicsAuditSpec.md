@@ -95,10 +95,10 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
     freezeOk : Bool
     freezeOk =
       let solidAct = freezeTrajectoryAction 4 10 actStream
-      in solidAct.residueState == 20 &&
+      in residueState solidAct == 20 &&
          ssYieldsUsed solidAct == 4 &&
          ssStepsUsed solidAct == 5 &&
-         solidAct.freezeReason == YieldExhausted
+         freezeReason solidAct == YieldExhausted
 
     waveOk : Bool
     waveOk =
