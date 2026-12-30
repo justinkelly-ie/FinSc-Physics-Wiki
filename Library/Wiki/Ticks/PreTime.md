@@ -3,7 +3,7 @@
 Before `t = 0`, the closed universe handle (`ClosedBox () Configuration`) boots from the canonical empty hereditary multiset `[]`.
 
 - **State Source:** [`FirstFiveTicksSpec.md`](../FirstFiveTicksSpec.md) (`bootHereditary0D`)
-- **Dimension:** `0D` (`rootEmergentAxes = BoxLeaf`)
+- **Dimension:** `0D` (`stateEmergentAxes = BoxLeaf`)
 - **Active Quadrance `Q_act`:** `0`
 - **Matter Quadrance `Q_res`:** `0`
 - **Net Sum / Balanced:** `0` / `True`

@@ -4,7 +4,7 @@ title: First Five Ticks of the Universe (App1 Trace Spec)
 
 # First Five Ticks of the Universe (`App1` Trace Specification)
 
-Executable literate Idris 2 specification tracing Layer 2's closed linear `App1` (`FinScSpaceTime.Dynamics.Universe`: `Universe = ClosedBox Configuration`, `QTT 1`, `NoThrow`) universe from **Pre-Time (`[]`)** through **Tick 0 (`t = 0`)** to **Tick 6 (`t = 6`)** under the **One Universal Parameter-Free Dynamics Law**, bridging `0D -> 3+1D` spacetime emergence into `FinSc-Physics` with passive read-only inspection via `observeClosedPure` (`0 same : uOut = uIn`).
+Executable literate Idris 2 specification tracing Layer 2's closed linear `App1` (`FinScSpaceTime.Dynamics.Universe`: `Universe = ClosedBox EvolutionState`, `QTT 1`, `NoThrow`) universe from **Pre-Time (`BoxLeaf` / `[]`)** through **Tick 0 (`t = 0`)** to **Tick 6 (`t = 6`)** under the **One Universal Parameter-Free Dynamics Law**, bridging `0D -> 3+1D` spacetime emergence into `FinSc-Physics` with passive read-only inspection via `observeClosedPure` (`0 same : uOut = uIn`).
 
 ```idris
 module Wiki.FirstFiveTicksSpec
@@ -42,8 +42,8 @@ The driver enforces strict `QTT 1` consumption of the closed `Universe` handle, 
 driveUniverse :
   Nat ->
   (1 u : Universe) ->
-  List Configuration ->
-  App1 {u = Any} e (List Configuration)
+  List EvolutionState ->
+  App1 {u = Any} e (List EvolutionState)
 driveUniverse Z u acc = App1.do
   _ <- closeClosed0D u
   App1.pure (reverse acc)
@@ -57,7 +57,7 @@ export
 runUniverseTrace :
   (amp : BoxInt) ->
   (steps : Nat) ->
-  App1 {u = Any} e (List Configuration)
+  App1 {u = Any} e (List EvolutionState)
 runUniverseTrace amp steps = App1.do
   uPre <- bootUniverse
   obsPre <- observeClosedPure id uPre
@@ -78,8 +78,8 @@ lastM []        = Nothing
 lastM [x]       = Just x
 lastM (_ :: xs) = lastM xs
 
-emergentDimOf : Configuration -> Nat
-emergentDimOf rt = boxNonZeroCount (rootEmergentAxes rt)
+emergentDimOf : EvolutionState -> Nat
+emergentDimOf = boxNonZeroCount . stateEmergentAxes
 
 monotoneNonNeg : List BoxInt -> Bool
 monotoneNonNeg [] = True
@@ -89,24 +89,23 @@ monotoneNonNeg (q :: qs) = q >= 0 && go q qs
     go _ [] = True
     go prev (x :: xs) = x >= 0 && x <= prev && go x xs
 
-universalTraceOk : BoxInt -> List Configuration -> Bool
-universalTraceOk amp roots =
+universalTraceOk : BoxInt -> List EvolutionState -> Bool
+universalTraceOk amp states =
   let q0 = 4 * amp * amp
-  in (length roots == the Nat 8) &&
-     all (\rt =>
-            let st = rootEvolutionState rt
+  in (length states == the Nat 8) &&
+     all (\st =>
+            let rt = packStateToRoot st
             in (totalMassRecBox rt == 0) &&
                (stateNetSum st == 0) &&
                isCanonicalEvolutionState st &&
                verifyRootBalancedDipoles rt &&
-               (stateQuadrance st + matterResidueQuadrance rt <= q0))
-         roots &&
-     (case roots of
-        (_ :: evol) =>
-          monotoneNonNeg (map (\rt => stateQuadrance (rootEvolutionState rt) + matterResidueQuadrance rt) evol)
+               (stateTotalQuadrance st <= q0))
+         states &&
+     (case states of
+        (_ :: evol) => monotoneNonNeg (map stateTotalQuadrance evol)
         _ => False)
 
-runSelfBoundedEpoch0D : BoxInt -> App1 {u = Any} e Configuration
+runSelfBoundedEpoch0D : BoxInt -> App1 {u = Any} e EvolutionState
 runSelfBoundedEpoch0D amp = App1.do
   u0 <- bootUniverse
   u1 <- splitVacuum0D amp u0
@@ -119,7 +118,7 @@ runFirstFiveTicksCheck = do
   b1 <- app1 (runUniverseTrace 1 6)
   let q1Ok = universalTraceOk 1 b1 &&
              (map emergentDimOf b1 == the (List Nat) [0, 1, 1, 1, 1, 1, 1, 1]) &&
-             all (\rt => matterResidueQuadrance rt == 0) b1
+             all (\st => stateMatterQuadrance st == 0) b1
   b10    <- app1 (runUniverseTrace 10    6)
   b100   <- app1 (runUniverseTrace 100   6)
   b1000  <- app1 (runUniverseTrace 1000  6)
@@ -131,34 +130,34 @@ runFirstFiveTicksCheck = do
                       (map emergentDimOf rs == expDims) &&
                       (case rs of
                          (pre :: t0 :: t1 :: t2 :: t3 :: t4 :: rest) =>
-                           (matterResidueQuadrance pre == 0) &&
-                           (matterResidueQuadrance t0  == 0) &&
-                           (matterResidueQuadrance t1  == 0) &&
-                           (matterResidueQuadrance t2  == 0) &&
-                           (matterResidueQuadrance t3  == 0) &&
-                           (matterResidueQuadrance t4  > 0) &&
-                           all (\rt => matterResidueQuadrance rt > 0) rest
+                           (stateMatterQuadrance pre == 0) &&
+                           (stateMatterQuadrance t0  == 0) &&
+                           (stateMatterQuadrance t1  == 0) &&
+                           (stateMatterQuadrance t2  == 0) &&
+                           (stateMatterQuadrance t3  == 0) &&
+                           (stateMatterQuadrance t4  > 0) &&
+                           all (\st => stateMatterQuadrance st > 0) rest
                          _ => False))
                    [(10, b10), (100, b100), (1000, b1000), (10000, b10000)]
       axes3Ok = case (lastM b100, lastM b1000, lastM b10000) of
                   (Just r100, Just r1000, Just r10000) =>
                     let q0_3 = 4 * 1000  * 1000
                         q0_4 = 4 * 10000 * 10000
-                        pA3  = tdivPosBox (1000 * stateQuadrance (rootEvolutionState r1000))  q0_3
-                        pA4  = tdivPosBox (1000 * stateQuadrance (rootEvolutionState r10000)) q0_4
-                        pR3  = tdivPosBox (1000 * matterResidueQuadrance r1000)  q0_3
-                        pR4  = tdivPosBox (1000 * matterResidueQuadrance r10000) q0_4
-                    in (boxNonZeroCount (matterResidueByAxis r100)   == 3) &&
-                       (boxNonZeroCount (matterResidueByAxis r1000)  == 3) &&
-                       (boxNonZeroCount (matterResidueByAxis r10000) == 3) &&
+                        pA3  = tdivPosBox (1000 * stateQuadrance r1000)       q0_3
+                        pA4  = tdivPosBox (1000 * stateQuadrance r10000)      q0_4
+                        pR3  = tdivPosBox (1000 * stateMatterQuadrance r1000)  q0_3
+                        pR4  = tdivPosBox (1000 * stateMatterQuadrance r10000) q0_4
+                    in (boxNonZeroCount (stateMatterByAxis r100)   == 3) &&
+                       (boxNonZeroCount (stateMatterByAxis r1000)  == 3) &&
+                       (boxNonZeroCount (stateMatterByAxis r10000) == 3) &&
                        (abs (pA3 - pA4) <= 10) &&
                        (abs (pR3 - pR4) <= 40)
                   _ => False
   ep100 <- app1 (runSelfBoundedEpoch0D 100)
-  let epOk = (boxNonZeroCount (rootEmergentAxes ep100) == 3) &&
-             (matterResidueQuadrance ep100 > 0) &&
-             (boxNonZeroCount (matterResidueByAxis ep100) == 3) &&
-             (totalMassRecBox ep100 == 0)
+  let epOk = (boxNonZeroCount (stateEmergentAxes ep100) == 3) &&
+             (stateMatterQuadrance ep100 > 0) &&
+             (boxNonZeroCount (stateMatterByAxis ep100) == 3) &&
+             (totalMassRecBox (packStateToRoot ep100) == 0)
   pure (q1Ok && univOk && axes3Ok && epOk)
 
 axisLabel1Based : Nat -> String
@@ -211,17 +210,17 @@ formatAxisSpans st =
                 axes
   in joinWithComma spans
 
-formatUniversalRows : BoxInt -> Nat -> List Configuration -> List String
+formatUniversalRows : BoxInt -> Nat -> List EvolutionState -> List String
 formatUniversalRows _ _ [] = []
-formatUniversalRows amp idx (rt :: rts) =
+formatUniversalRows amp idx (st :: sts) =
   let lbl   = if idx == 0 then "Pre" else "t=" ++ show (minus idx 1)
-      st    = rootEvolutionState rt
-      dims  = emergentDimOf rt
+      rt    = packStateToRoot st
+      dims  = emergentDimOf st
       q0    = 4 * amp * amp
       qAct  = stateQuadrance st
-      qRes  = matterResidueQuadrance rt
+      qRes  = stateMatterQuadrance st
       qDef  = if idx == 0 then MkBoxInt 0 else q0 - qAct - qRes
-      rBox  = matterResidueByAxis rt
+      rBox  = stateMatterByAxis st
       rL1   = totalMassBox rBox
       line  = "  " ++ lbl ++
               " | dim=" ++ show dims ++ "D" ++
@@ -235,12 +234,12 @@ formatUniversalRows amp idx (rt :: rts) =
               " | thr=" ++ show (nestedNodeCount (throttleBox st)) ++
               " | net=" ++ show (totalMassRecBox rt) ++
               " | bal=" ++ show (verifyRootBalancedDipoles rt)
-  in line :: formatUniversalRows amp (S idx) rts
+  in line :: formatUniversalRows amp (S idx) sts
 
-formatDetailedRoot : Nat -> Configuration -> List String
-formatDetailedRoot idx rt =
+formatDetailedRoot : Nat -> EvolutionState -> List String
+formatDetailedRoot idx st =
   let lbl   = if idx == 0 then "PRE-TIME (vacuum [])" else "TICK " ++ show (minus idx 1)
-      st    = rootEvolutionState rt
+      rt    = packStateToRoot st
       pol   = polarityBox st
       sites = reverse $ foldNestedBox
                 (\a, b, w, acc => if a == b then ("    Site " ++ renderRecBox a ++ ": " ++ show w) :: acc else acc)
@@ -250,17 +249,14 @@ formatDetailedRoot idx rt =
                 (\a, b, w, acc => if a < b then ("    Edge " ++ renderRecBox a ++ " -> " ++ renderRecBox b ++ ": " ++ show w) :: acc else acc)
                 []
                 pol
-      rels  = reverse $ foldRecBox
-                (\entry, w, acc =>
-                   case unpackMatterKey entry of
-                     Just (pos, axK) => ("    Residue " ++ renderRecBox pos ++ " [axis=" ++ renderRecBox axK ++ "]: " ++ show w) :: acc
-                     Nothing         => acc)
+      rels  = reverse $ foldNestedBox
+                (\pos, axK, w, acc => ("    Residue " ++ renderRecBox pos ++ " [axis=" ++ renderRecBox axK ++ "]: " ++ show w) :: acc)
                 []
-                rt
+                (matterBox st)
   in [ "----------------------------------------------------------------"
-     , lbl ++ " | dim=" ++ show (emergentDimOf rt) ++ "D" ++
+     , lbl ++ " | dim=" ++ show (emergentDimOf st) ++ "D" ++
        " | Qact=" ++ show (stateQuadrance st) ++
-       " | Qres=" ++ show (matterResidueQuadrance rt) ++
+       " | Qres=" ++ show (stateMatterQuadrance st) ++
        " | net=" ++ show (totalMassRecBox rt) ++
        " | bal=" ++ show (verifyRootBalancedDipoles rt)
      , "  Sites:"

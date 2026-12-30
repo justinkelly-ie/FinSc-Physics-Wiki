@@ -36,9 +36,9 @@ checkVariationalAndWave = geoOk && verletOk && transOk && freezeOk && waveOk
           q0 = fromSeqBox [0, 0]
           q1 = fromSeqBox [2, 3]
           q2 = fromSeqBox [4, 6]
-      in stationarityResidual g2 emptyRecBox q0 q1 q2 == BoxLeaf &&
+      in stationarityResidual g2 BoxLeaf q0 q1 q2 == BoxLeaf &&
          canonicalMomentum g2 q0 q1 == canonicalMomentum g2 q1 q2 &&
-         trajectoryAction g2 emptyRecBox (fromSeqBox {n = 3} [q0, q1, q2]) == 26
+         trajectoryAction g2 BoxLeaf (fromSeqBox {n = 3} [q0, q1, q2]) == 26
 
     verletOk : Bool
     verletOk =
@@ -222,7 +222,7 @@ checkCrossLayerFacade : Bool
 checkCrossLayerFacade =
   let dp        = seedBoundDipole [4, 5] [4, 6] 10
       (st1, _)  = stepDynamics 2 dp
-      rt        = packEvolutionStateToRoot emptyRecBox dp
+      rt        = packStateToRoot dp
   in isCanonicalEvolutionState dp &&
      isJust (toSubsetBy isCanonicalEvolutionState dp) &&
      verifyRootBalancedDipoles rt &&

@@ -79,13 +79,13 @@ Inside the parent–child `RecBox` tower (`FinScBox.RecBox`), those exact phenom
 - **`hyperOp 0` (`unionRecBox`, `+`):** outer multiplicity superposition with zero-annihilation `[M, M^a] = []`.
 - **`hyperOp 1` (`mulRecBox`, `*`):** bilinear key addition `[a] * [b] = [a + b]`.
 - **`hyperOp 2` (`caretRecBox`, `^`):** bilinear key multiplication `[a] ^ [b] = [a * b]`.
-  - **Child-exponent inversion `m ^ [[-1]]` (`scaleChildrenRecBox (-1) m`):** flips inner signs (`x^k |-> x^(-k)`, satisfying `polyX * scaleChildrenRecBox (-1) polyX == 1`), distinct from outer multiplicity negation `-m = scaleRecBox (-1) m`.
+  - **Child-exponent inversion `m ^ [[-1]]` (`scaleChildrenRecBox (-1) m`):** flips inner signs (`alpha^k |-> alpha^(-k)`, satisfying `alpha * scaleChildrenRecBox (-1) alpha == 1`), distinct from outer multiplicity negation `-m = scaleRecBox (-1) m`.
   - **Null vs. interior partition (`caretNestedRecBox a b`):** runs `a ^ b` (`hyperOp 2`) and splits zero keys (`[]`) from non-zero interior keys (`partitionNullInteriorRecBox`). On light-cone states `lightConeRecBox t x = {[t + x] : 1, [t - x] : 1}`, null boundary points (`t == x`) yield a non-empty `[]` diagonal null sector whereas strict interior pairs yield `emptyRecBox` in the null channel—independently of any `Fin 2` matrix chart.
 
 ```idris
 public export
 0 prfHyperOpExponentAndLightConeBridge :
-  (let x   = polyX
+  (let x   = wrapRecBox (scalarKeyRecBox 1)
        xIn = scaleChildrenRecBox (-1) x
        sw  = wrapRecBox (scalarKeyRecBox 2) <+> wrapRecBox (scalarKeyRecBox (-3))
        lc0 = lightConeRecBox 3 3
